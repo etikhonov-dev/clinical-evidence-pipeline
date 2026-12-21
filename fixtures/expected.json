@@ -1,0 +1,82 @@
+{
+  "origin": "synthetic",
+  "clock": "unshifted fictional dates, UTC, day precision",
+  "cea": {
+    "shifted_collection_day": "2025-01-11",
+    "value": 9.8,
+    "unit": "ng/mL",
+    "loinc": "2039-6",
+    "collected": "2025-01-04",
+    "issued": "2025-01-05",
+    "available": "2025-01-06",
+    "status": "final",
+    "specimen": "serum"
+  },
+  "events": [
+    [
+      "2025-01-05",
+      "CT",
+      "suspected liver metastasis"
+    ],
+    [
+      "2025-01-08",
+      "NOTE",
+      "possible disease, planned oxaliplatin"
+    ],
+    [
+      "2025-01-10",
+      "MAR",
+      "documented administration of oxaliplatin, independent of plan"
+    ],
+    [
+      "2025-01-12",
+      "PATH-101",
+      "specimen collected"
+    ],
+    [
+      "2025-01-15",
+      "PATH-101-v1",
+      "signed part A positive for colorectal metastasis in liver, part B negative"
+    ],
+    [
+      "2025-01-16",
+      "EHR",
+      "independent ICD-10-CM C78.7"
+    ],
+    [
+      "2025-01-17",
+      "COPY",
+      "no independent support"
+    ],
+    [
+      "2025-01-18",
+      "PATH-101-v2",
+      "part A insufficient, part B unchanged"
+    ],
+    [
+      "2025-01-19",
+      "PATH-101-v1",
+      "stale replay ignored"
+    ]
+  ],
+  "releases": [
+    {
+      "id": "R1",
+      "as_of": "2025-01-17",
+      "eligible": true,
+      "coded_diagnosis": true
+    },
+    {
+      "id": "R2",
+      "as_of": "2025-01-18",
+      "eligible": false,
+      "coded_diagnosis": true,
+      "refuted": false
+    }
+  ],
+  "independent_positive_variant": {
+    "eligible_after_amendment": true
+  },
+  "availability_rule": "For narrative scenarios the listed date is first availability unless labeled collection. A signed report is issued and received on the listed date.",
+  "publication_rule": "R1 and R2 publish after validation on their respective as-of days in the fictional unshifted clock. The Day 1 candidate has no publication date."
+}
