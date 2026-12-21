@@ -3,6 +3,10 @@
   "clock": "unshifted fictional dates, UTC, day precision",
   "cea": {
     "shifted_collection_day": "2025-01-11",
+    "shifted_issue_day": "2025-01-12",
+    "shifted_availability_day": "2025-01-13",
+    "shifted_coverage_start": "2024-12-08",
+    "shifted_coverage_end": "2025-01-26",
     "value": 9.8,
     "unit": "ng/mL",
     "loinc": "2039-6",
@@ -63,12 +67,14 @@
     {
       "id": "R1",
       "as_of": "2025-01-17",
+      "shifted_coverage_end": "2025-01-24",
       "eligible": true,
       "coded_diagnosis": true
     },
     {
       "id": "R2",
       "as_of": "2025-01-18",
+      "shifted_coverage_end": "2025-01-25",
       "eligible": false,
       "coded_diagnosis": true,
       "refuted": false
@@ -78,5 +84,6 @@
     "eligible_after_amendment": true
   },
   "availability_rule": "For narrative scenarios the listed date is first availability unless labeled collection. A signed report is issued and received on the listed date.",
+  "cutoff_rule": "Select by first availability through the unshifted as_of day inclusive, then clip coverage at as_of and shift patient dates. The Day 1 candidate has no cutoff.",
   "publication_rule": "R1 and R2 publish after validation on their respective as-of days in the fictional unshifted clock. The Day 1 candidate has no publication date."
 }

@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 
@@ -13,9 +14,41 @@ def case():
     return json.loads((FIXTURES / "cea.json").read_text())
 
 
+def test_example_pins_raw_files():
+    root = FIXTURES.parent
+    manifest = json.loads((root / "examples/manifest.json").read_text())
+    for key, path in [
+        ("source_sha256", FIXTURES / "cea.json"),
+        ("mapping_sha256", root / "src/clinical_evidence/mappings.json"),
+    ]:
+        assert manifest[key] == hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_source_cannot_supply_a_shift():
+    with pytest.raises(ValueError):
+        Lab(**(case() | {"shift_days": 1}))
+
+
+def test_manifest_tracks_even_whitespace_in_the_input(tmp_path):
+    raw = (FIXTURES / "cea.json").read_bytes() + b"\n"
+    target = tmp_path / "run"
+    build(raw, target)
+    manifest = json.loads((target / "manifest.json").read_text())
+    assert manifest["source_sha256"] == hashlib.sha256(raw).hexdigest()
+
+
+def test_coverage_includes_amendment_and_replay():
+    expected = json.loads((FIXTURES / "expected.json").read_text())
+    lab = case()
+    days = [e[0] for e in expected["events"]] + [
+        r["as_of"] for r in expected["releases"]
+    ]
+    assert lab["coverage_start"] <= min(days) <= max(days) <= lab["coverage_end"]
+
+
 def test_cea_round_trip(tmp_path):
     target = tmp_path / "run"
-    build(Lab(**case()), target)
+    build((FIXTURES / "cea.json").read_bytes(), target)
     expected = json.loads((FIXTURES / "expected.json").read_text())["cea"]
     with duckdb.connect(str(target / "clinical.duckdb"), read_only=True) as db:
         row = db.execute("""SELECT measurement_concept_id, unit_concept_id,
@@ -23,6 +56,11 @@ def test_cea_round_trip(tmp_path):
         e.issued::varchar, e.available::varchar, l.fhir_id FROM measurement
         JOIN lineage l USING(measurement_id) JOIN event_evidence USING(event_id)
         JOIN evidence e USING(evidence_id)""").fetchall()
+        assert (
+            db.execute("""SELECT observation_period_start_date::varchar,
+            observation_period_end_date::varchar FROM observation_period""").fetchall()
+            == [(expected["shifted_coverage_start"], expected["shifted_coverage_end"])]
+        )
         assert row == [
             (
                 3003785,
@@ -31,12 +69,16 @@ def test_cea_round_trip(tmp_path):
                 expected["value"],
                 "/value",
                 "synthetic-lab-01",
-                "2025-01-12",
-                "2025-01-13",
+                expected["shifted_issue_day"],
+                expected["shifted_availability_day"],
                 "obs-1",
             )
         ]
     bundle = json.loads((target / "bundle.json").read_text())
+    for filename in ("manifest.json", "bundle.json"):
+        assert (target / filename).read_bytes() == (
+            FIXTURES.parent / "examples" / filename
+        ).read_bytes()
     patient, entry = bundle["entry"]
     obs = entry["resource"]
     assert obs["subject"]["reference"] == patient["fullUrl"]
@@ -46,7 +88,7 @@ def test_cea_round_trip(tmp_path):
     assert obs["valueQuantity"]["value"] == expected["value"]
     assert obs["id"] == row[0][-1]
     with pytest.raises(FileExistsError):
-        build(Lab(**case()), target)
+        build((FIXTURES / "cea.json").read_bytes(), target)
 
 
 @pytest.mark.parametrize(
@@ -74,7 +116,7 @@ def test_unfit_source_rejected(bad):
 )
 def test_tampering_blocks_candidate(tmp_path, field):
     run = tmp_path / "run"
-    build(Lab(**case()), run)
+    build((FIXTURES / "cea.json").read_bytes(), run)
     bundle = json.loads((run / "bundle.json").read_text())
     obs = bundle["entry"][1]["resource"]
     with duckdb.connect(str(run / "clinical.duckdb")) as db:

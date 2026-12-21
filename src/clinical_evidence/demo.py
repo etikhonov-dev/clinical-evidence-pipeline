@@ -12,7 +12,10 @@ from fhirclient.models.bundle import Bundle
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 HERE = Path(__file__).parent
-MAP = json.loads((HERE / "mappings.json").read_text())
+MAPPING_BYTES = (HERE / "mappings.json").read_bytes()
+MAP = json.loads(MAPPING_BYTES)
+# Public synthetic policy only. A source must never choose its own shift.
+DEMO_SHIFT = timedelta(days=7)
 LOINC = "http://loinc.org"
 UCUM = "http://unitsofmeasure.org"
 BASE = "https://example.invalid/fhir/"
@@ -28,7 +31,6 @@ class Lab(Record):
     birth_year: int = Field(ge=1900)
     coverage_start: date
     coverage_end: date
-    shift_days: int = Field(ge=-365, le=365)
     source: Literal["synthetic-lab-01"]
     revision: Literal[1]
     status: Literal["final"]
@@ -81,7 +83,6 @@ class Event(Record):
 
 
 def interpret(lab):
-    delta = timedelta(days=lab.shift_days)
     evidence = Evidence(
         **lab.model_dump(
             include={
@@ -96,9 +97,9 @@ def interpret(lab):
                 "unit",
             }
         ),
-        collected=lab.collected + delta,
-        issued=lab.issued + delta,
-        available=lab.available + delta,
+        collected=lab.collected + DEMO_SHIFT,
+        issued=lab.issued + DEMO_SHIFT,
+        available=lab.available + DEMO_SHIFT,
     )
     event = Event(
         event_id="cea-1",
@@ -156,10 +157,9 @@ def write_db(db, lab, e, event):
         ethnicity_concept_id,person_source_value) VALUES (1,0,?,0,0,?)""",
         [lab.birth_year, event.patient],
     )
-    delta = timedelta(days=lab.shift_days)
     db.execute(
         "INSERT INTO observation_period VALUES (1,1,?,?,32817)",
-        [lab.coverage_start + delta, lab.coverage_end + delta],
+        [lab.coverage_start + DEMO_SHIFT, lab.coverage_end + DEMO_SHIFT],
     )
     test = standard("LOINC", event.loinc, "Measurement")
     unit = standard("UCUM", event.unit, "Unit")
@@ -271,7 +271,8 @@ def validate(db, bundle):
         raise ValueError("output differs from evidence")
 
 
-def build(lab, target):
+def build(source_bytes: bytes, target: Path):
+    lab = Lab.model_validate_json(source_bytes)
     evidence, event = interpret(lab)
     target.mkdir(mode=0o700, parents=True, exist_ok=False)
     bundle = fhir(event)
@@ -281,10 +282,9 @@ def build(lab, target):
     (target / "bundle.json").write_text(json.dumps(bundle, indent=2) + "\n")
     manifest = {
         "state": "validated-synthetic-candidate",
-        "source_sha256": hashlib.sha256(lab.model_dump_json().encode()).hexdigest(),
-        "mapping_sha256": hashlib.sha256(
-            (HERE / "mappings.json").read_bytes()
-        ).hexdigest(),
+        "source_sha256": hashlib.sha256(source_bytes).hexdigest(),
+        "mapping_sha256": hashlib.sha256(MAPPING_BYTES).hexdigest(),
+        "date_policy": "synthetic-v1",
         "snapshot": MAP["snapshot"],
         "cdm": "5.4",
         "fhir": "4.0.1",

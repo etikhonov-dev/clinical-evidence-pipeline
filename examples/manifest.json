@@ -1,7 +1,8 @@
 {
   "state": "validated-synthetic-candidate",
-  "source_sha256": "0f411f536f6dab8ce0fe7c3fe2b1761b0111691397f6fb9f76bcbe9018abebd8",
+  "source_sha256": "c1ec0b7e716b5048fdf938efe32443afedb85075d5a5ae65f260af32acf804b8",
   "mapping_sha256": "204c8ed47cda304f58a4b18b5aca5e2cfd07c0fa8749e70f4616d0b5f77f891f",
+  "date_policy": "synthetic-v1",
   "snapshot": "OHDSI ATLAS demo v5.0 27-FEB-25",
   "cdm": "5.4",
   "fhir": "4.0.1",
