@@ -1,0 +1,85 @@
+[
+  {
+    "id": "S01",
+    "facts": [
+      {"finding": "metastasis", "site": "liver", "polarity": "positive", "certainty": "possible", "time": "current", "experiencer": "patient"}
+    ],
+    "decision": {"active_patient_diagnosis": false}
+  },
+  {
+    "id": "S02",
+    "facts": [
+      {"finding": "metastasis", "site": "liver", "polarity": "negative", "certainty": "definite", "time": "current", "experiencer": "patient"}
+    ],
+    "decision": {"active_patient_diagnosis": false}
+  },
+  {
+    "id": "S03",
+    "facts": [
+      {"finding": "adenocarcinoma", "site": "colon", "polarity": "positive", "certainty": "definite", "time": "historical", "experiencer": "patient"}
+    ],
+    "decision": {"active_patient_diagnosis": false}
+  },
+  {
+    "id": "S04",
+    "facts": [
+      {"finding": "adenocarcinoma", "site": "colon", "polarity": "positive", "certainty": "definite", "time": "historical", "experiencer": "family"}
+    ],
+    "decision": {"active_patient_diagnosis": false}
+  },
+  {
+    "id": "S05",
+    "facts": [
+      {"part": "A", "specimen": "liver", "finding": "carcinoma", "assertion": "present"},
+      {"part": "B", "specimen": "liver", "finding": "carcinoma", "assertion": "absent"}
+    ],
+    "decision": {"carcinoma_positive_parts": ["A"]}
+  },
+  {
+    "id": "S06",
+    "facts": [
+      {"part": "A", "specimen": "bowel", "finding": "carcinoma", "assertion": "present"},
+      {"part": "A", "specimen": "bowel", "finding": "margin_involvement", "assertion": "absent"}
+    ],
+    "decision": {"carcinoma_positive_parts": ["A"]}
+  },
+  {
+    "id": "S07",
+    "facts": [
+      {"part": "A", "specimen": "liver", "finding": "carcinoma", "assertion": "insufficient"}
+    ],
+    "decision": {"carcinoma_positive_parts": []}
+  },
+  {
+    "id": "S08",
+    "facts": [
+      {"drug": "oxaliplatin", "intent": "planned", "time": "future"}
+    ],
+    "decision": {"administrations": 0}
+  },
+  {
+    "id": "S09",
+    "facts": [
+      {"drug": "oxaliplatin", "intent": "administered", "time": "current"}
+    ],
+    "decision": {"administrations": 1}
+  },
+  {
+    "id": "S10",
+    "facts": [
+      {"finding": "lesion", "site": "liver", "segment": "VI", "time": "prior", "value": 12, "unit": "mm"},
+      {"finding": "lesion", "site": "liver", "segment": "VI", "time": "current", "value": 18, "unit": "mm"}
+    ],
+    "decision": {"current_diameter_mm": 18}
+  },
+  {
+    "id": "S11",
+    "facts": [],
+    "decision": {"review": "value_conflict"}
+  },
+  {
+    "id": "S12",
+    "facts": [],
+    "decision": {"review": "ambiguous_part"}
+  }
+]

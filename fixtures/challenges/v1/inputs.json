@@ -1,0 +1,63 @@
+[
+  {
+    "id": "S01",
+    "kind": "radiology",
+    "text": "Impression: Small focus in the liver suspicious for metastasis."
+  },
+  {
+    "id": "S02",
+    "kind": "radiology",
+    "text": "Impression: No evidence of metastasis in the liver."
+  },
+  {
+    "id": "S03",
+    "kind": "note",
+    "text": "Past medical history: Colon adenocarcinoma resected in 2018."
+  },
+  {
+    "id": "S04",
+    "kind": "note",
+    "text": "Family history: The patient's mother had colon adenocarcinoma in 2018."
+  },
+  {
+    "id": "S05",
+    "kind": "pathology",
+    "text": "Final diagnosis\nA. Liver, core biopsy: Metastatic adenocarcinoma.\nB. Liver, wedge biopsy: Negative for carcinoma."
+  },
+  {
+    "id": "S06",
+    "kind": "pathology",
+    "text": "Final diagnosis\nA. Sigmoid colon, resection: Invasive adenocarcinoma. All margins are free of carcinoma."
+  },
+  {
+    "id": "S07",
+    "kind": "pathology",
+    "text": "Final diagnosis\nA. Liver, core biopsy: Insufficient tissue to assess for carcinoma."
+  },
+  {
+    "id": "S08",
+    "kind": "note",
+    "text": "Oncology visit: Oxaliplatin infusion is planned for next week."
+  },
+  {
+    "id": "S09",
+    "kind": "note",
+    "text": "Oncology visit: Oxaliplatin infusion was administered today."
+  },
+  {
+    "id": "S10",
+    "kind": "radiology",
+    "text": "The segment VI liver lesion previously measured 12 mm and now measures 18 mm."
+  },
+  {
+    "id": "S11",
+    "kind": "ocr",
+    "text": "Accession SYN-011   Serum CEA   98 ng/mL",
+    "structured": {"accession": "SYN-011", "test": "Serum CEA", "value": "9.8", "unit": "ng/mL"}
+  },
+  {
+    "id": "S12",
+    "kind": "pathology",
+    "text": "Final diagnosis\nA. Liver, left lobe biopsy.\nB. Liver, right lobe biopsy.\nAdenocarcinoma is present in one of the two specimens. The involved part cannot be identified."
+  }
+]

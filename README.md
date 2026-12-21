@@ -8,6 +8,10 @@
 
 The real research workbook has 168 numeric CEA values without a declared unit. None enter this example. The synthetic source explicitly supplies the specimen, result status, dates and unit.
 
+## What should extraction get right?
+
+Inspect the [12 invented inputs](fixtures/challenges/v1/inputs.json) and [expected answers](fixtures/challenges/v1/answers.json). The [scoring protocol](fixtures/challenges/v1/protocol.md) explains why a planned infusion yields zero administrations and why two cases require explicit review. These are frozen regression cases. No extraction scores are claimed yet.
+
 ## Run it
 
 From the checkout root, use Python 3.12 and uv. The first sync needs package access. The synthetic path then runs offline without a model, server, credentials or research files.
