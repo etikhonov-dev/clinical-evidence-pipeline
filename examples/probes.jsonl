@@ -1,0 +1,4 @@
+{"workbook": {"unique_cases": 197, "cea": {"sentinel": 29, "blank": 0, "numeric_without_unit": 168}, "chemo": {"yes": 122, "no": 75, "blank": 0}, "recurrence": {"yes": 131, "no": 66, "blank": 0}}}
+{"imaging": {"ct_slices": 21, "referenced_slices": 20, "seg_frames": 82, "tumor_labels": 3}}
+{"pdf": {"first_page_ocr_bytes": 489, "render_diagnostics": 8}}
+{"ner": {"device": "cpu", "shape": [1, 15, 84], "predicted_labels": ["B-Administration", "B-Medication", "I-Medication", "O"]}}
