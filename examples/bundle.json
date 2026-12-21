@@ -1,0 +1,47 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "fullUrl": "https://example.invalid/fhir/Patient/syn-001",
+      "resource": {
+        "resourceType": "Patient",
+        "id": "syn-001",
+        "text": {
+          "status": "generated",
+          "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Synthetic patient syn-001</div>"
+        }
+      }
+    },
+    {
+      "fullUrl": "https://example.invalid/fhir/Observation/obs-1",
+      "resource": {
+        "resourceType": "Observation",
+        "id": "obs-1",
+        "status": "final",
+        "text": {
+          "status": "generated",
+          "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\">Synthetic patient syn-001. Final CEA on 2025-01-11, 9.8 ng/mL.</div>"
+        },
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "2039-6"
+            }
+          ]
+        },
+        "subject": {
+          "reference": "https://example.invalid/fhir/Patient/syn-001"
+        },
+        "effectiveDateTime": "2025-01-11",
+        "valueQuantity": {
+          "value": 9.8,
+          "unit": "ng/mL",
+          "system": "http://unitsofmeasure.org",
+          "code": "ng/mL"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "snapshot": "OHDSI ATLAS demo v5.0 27-FEB-25",
+  "policy": "reviewed-examples-v1",
+  "LOINC": {"edition":"2.78","code":"2039-6","source_id":3003785,"domain":"Measurement","targets":[3003785],"status":"standard"},
+  "UCUM": {"edition":"1.8.2","code":"ng/mL","source_id":8842,"domain":"Unit","targets":[8842],"status":"standard"},
+  "RxNorm": {"edition":"20241202","code":"32592","source_id":1318011,"domain":"Drug","targets":[1318011],"status":"standard"},
+  "SNOMED": {"edition":"International 20240801 with US 20240901 and UK 20240925","code":"94381002","source_id":198700,"domain":"Measurement","targets":[36770544],"status":"review_modifier_context"},
+  "ICD10CM": {"edition":"FY2025","code":"C78.7","source_id":35206332,"domain":"Measurement","targets":[36770544,35226180],"status":"review_multiple_targets"}
+}

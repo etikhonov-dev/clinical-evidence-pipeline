@@ -1,0 +1,12 @@
+{
+  "state": "validated-synthetic-candidate",
+  "source_sha256": "0f411f536f6dab8ce0fe7c3fe2b1761b0111691397f6fb9f76bcbe9018abebd8",
+  "mapping_sha256": "204c8ed47cda304f58a4b18b5aca5e2cfd07c0fa8749e70f4616d0b5f77f891f",
+  "snapshot": "OHDSI ATLAS demo v5.0 27-FEB-25",
+  "cdm": "5.4",
+  "fhir": "4.0.1",
+  "event": "cea-1",
+  "evidence": "e-1",
+  "measurement_id": 1,
+  "observation": "obs-1"
+}
