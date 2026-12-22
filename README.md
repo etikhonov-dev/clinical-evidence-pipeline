@@ -12,6 +12,12 @@ The real research workbook has 168 numeric CEA values without a declared unit. N
 
 Inspect the [12 invented inputs](fixtures/challenges/v1/inputs.json) and [expected answers](fixtures/challenges/v1/answers.json). The [scoring protocol](fixtures/challenges/v1/protocol.md) explains why a planned infusion yields zero administrations and why two cases require explicit review. These are frozen regression cases. No extraction scores are claimed yet.
 
+Follow [one note through the typed evidence model](docs/clinical.md) to see how a suspected finding can have two reported sizes and why a treatment plan supplies no proof of administration. The graph is hand-built. [Run the rules baseline](docs/rules.md) on the same passage to recover its seven mentions and inspect the overlap policy. [Inspect the optional local NER comparison](docs/ner.md) to see how four model proposals agree with the baseline and why a high-scoring fragment of “metastasis” is withheld. [Trace the four assertions](docs/assertions.md) to see why uncertainty affects the diagnosis while the two sizes retain different times. [Build the five links](docs/relations.md) and see when specimen or measurement ownership goes to review.
+
+[Trace a scanned CEA result to its pixels](docs/ocr.md) with local Poppler and Tesseract. The synthetic scan reads 9.8 ng/mL. A separate injected decimal error produces a review and zero resolved measurements.
+
+[See what happens when OCR misses an identifier](docs/privacy.md). A synthetic scan loses every accession word from OCR. The privacy check still clears the identifying pixels and verifies the preserved CEA result. Two unsafe text controls are quarantined.
+
 ## Run it
 
 From the checkout root, use Python 3.12 and uv. The first sync needs package access. The synthetic path then runs offline without a model, server, credentials or research files.
@@ -31,6 +37,10 @@ Verify the two SHA-256 values in the manifest against the files as read, includi
 shasum -a 256 fixtures/cea.json src/clinical_evidence/mappings.json
 cat runs/first/manifest.json
 ```
+
+## Pathology reference labels
+
+The [local worksheet and annotation protocol](docs/annotation.md) guide a single reviewer through one development report and three held-out reports. The worksheet renders page images without OCR. Reference labels stay private. Held-out extraction has not been scored.
 
 ## Walk through the code
 
