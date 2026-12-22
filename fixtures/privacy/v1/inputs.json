@@ -1,0 +1,14 @@
+[
+  {"id":"P01","text":"Patient: Michael Anderson\nCalled MICHAEL ANDERSON.","known":{"PATIENT":["Michael Anderson"]}},
+  {"id":"P02","text":"Dr. Sarah Mitchell spoke with his daughter Emily."},
+  {"id":"P03","text":"MRN: MRN-847291\nAccession: LAB-234\nEmail: demo@example.org\nPhone: +1 (617) 555-0142"},
+  {"id":"P04","text":"Collected 2025-01-04\nIssued 2025-01-05\nAvailable 2025-01-06","sources":[["ehr","X400"],["lab","Y400"]]},
+  {"id":"P05","text":"DOB: 1961-03-14\nSeen 03/04/2025. Previously stable."},
+  {"id":"P06","text":"Serum CEA 9.8 ng/mL. Suspected 18 mm liver metastasis, previously 12 mm. Oxaliplatin planned for next week."},
+  {"id":"P07","text":"Patient: Michael J. Anderson\nNo liver metastasis.","known":{"PATIENT":["Michael J.","Anderson"]}},
+  {"id":"P08","scan":{"identifier":"LAB-234","clinical":"Serum CEA 9.8 ng/mL"}},
+  {"id":"P09","scan":{"identifier":"LAB-235","clinical":"Serum CEA 9.8 ng/mL","hidden":"HIDDEN-6491","author":"AUTHOR-5732"}},
+  {"id":"P10","scan":{"identifier":"LAB-236","clinical":"Serum CEA 9.8 ng/mL","omit_left_ocr":true}},
+  {"id":"P11","text":"MRN: 123456 mm","protected":"123456 mm"},
+  {"id":"P12","text":"Patient: Jamie Example\nSerum CEA 9.8 ng/mL","inject":"Jamie Example"}
+]

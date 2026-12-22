@@ -1,0 +1,14 @@
+[
+  {"id": "P01", "decision": "accept", "spans": [[9, 25, "PATIENT", "Michael Anderson"], [33, 49, "PATIENT", "MICHAEL ANDERSON"]], "expected": "Patient: [PATIENT]\nCalled [PATIENT]."},
+  {"id": "P02", "decision": "accept", "spans": [[0, 18, "PROVIDER", "Dr. Sarah Mitchell"], [43, 48, "RELATIVE", "Emily"]], "expected": "[PROVIDER] spoke with his daughter [RELATIVE]."},
+  {"id": "P03", "decision": "accept", "spans": [[5, 15, "MRN", "MRN-847291"], [27, 34, "ACCESSION", "LAB-234"], [42, 58, "EMAIL", "demo@example.org"], [66, 83, "PHONE", "+1 (617) 555-0142"]], "expected": "MRN: [MRN]\nAccession: [ACCESSION]\nEmail: [EMAIL]\nPhone: [PHONE]"},
+  {"id": "P04", "decision": "accept", "spans": [[10, 20, "DATE", "2025-01-04"], [28, 38, "DATE", "2025-01-05"], [49, 59, "DATE", "2025-01-06"]], "expected": "Collected 2025-01-11\nIssued 2025-01-12\nAvailable 2025-01-13"},
+  {"id": "P05", "decision": "accept", "spans": [[5, 15, "DOB", "1961-03-14"], [21, 31, "DATE", "03/04/2025"]], "expected": "DOB: [DOB]\nSeen [DATE]. Previously stable."},
+  {"id": "P06", "decision": "accept", "spans": [], "expected": "Serum CEA 9.8 ng/mL. Suspected 18 mm liver metastasis, previously 12 mm. Oxaliplatin planned for next week."},
+  {"id": "P07", "decision": "accept", "spans": [[9, 28, "PATIENT", "Michael J. Anderson"]], "expected": "Patient: [PATIENT]\nNo liver metastasis."},
+  {"id": "P08", "decision": "accept", "blank": [0, 0, 660, 300], "keep": [660, 0, 1500, 300], "reading": "Serum CEA 9.8 ng/mL"},
+  {"id": "P09", "decision": "accept", "blank": [0, 0, 660, 300], "keep": [660, 0, 1500, 300], "reading": "Serum CEA 9.8 ng/mL"},
+  {"id": "P10", "decision": "accept", "blank": [0, 0, 660, 300], "keep": [660, 0, 1500, 300], "reading": "Serum CEA 9.8 ng/mL"},
+  {"id": "P11", "decision": "quarantine", "spans": [[5, 11, "MRN", "123456"]]},
+  {"id": "P12", "decision": "quarantine", "spans": [[9, 22, "PATIENT", "Jamie Example"]]}
+]
