@@ -18,7 +18,19 @@ with duckdb.connect() as db:
             Path(__file__).resolve().parents[1] / "src/clinical_evidence/schema.sql"
         ).read_text()
     )
-    for name in ["person", "observation_period", "measurement"]:
+    db.execute(
+        (
+            Path(__file__).resolve().parents[1]
+            / "src/clinical_evidence/release_schema.sql"
+        ).read_text()
+    )
+    for name in [
+        "person",
+        "observation_period",
+        "measurement",
+        "drug_exposure",
+        "condition_occurrence",
+    ]:
 
         def columns(schema, name):
             return db.execute(

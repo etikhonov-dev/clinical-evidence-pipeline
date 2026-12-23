@@ -1,0 +1,22 @@
+{
+  "PUB01": ["R1",true,1,1,0,7,1,["A:positive:final","B:negative:final"],9,0,["review_multiple_targets"],"2025-01-24"],
+  "PUB02": ["R2",false,1,1,0,7,1,["A:insufficient:amended","B:negative:final"],9,1,["review_multiple_targets"],"2025-01-25"],
+  "PUB03": ["R2",true,1,1,0,9,2,["A:insufficient:amended","A:positive:final","B:negative:final"],10,1,["review_multiple_targets"],"2025-01-25"],
+  "PUB04": ["R2",false,1,1,0,7,1,["A:insufficient:amended","B:negative:final"],9,1,["review_multiple_targets"],"2025-01-26"],
+  "PUB05": ["R1",false,1,0,0,2,0,[],2,0,[],"2025-01-25"],
+  "PUB06": ["R1",false,2,0,0,3,0,[],2,0,[],"2025-01-25"],
+  "PUB07": ["R1",false,0,0,0,1,0,[],0,0,["value_conflict"],"2025-01-25"],
+  "PUB08": ["R1",false,0,0,0,1,0,[],2,0,[],"2025-01-25"],
+  "PUB09": ["R1",false,0,0,0,2,0,[],1,0,["review_multiple_targets"],"2025-01-25"],
+  "PUB10": ["R1","omop","intact"],
+  "PUB11": ["R1","fhir","intact"],
+  "PUB12": ["R1","fhir","intact"],
+  "PUB13": ["R1","fhir","intact"],
+  "PUB14": ["R1","fhir","intact"],
+  "PUB15": ["R1","fhir","intact"],
+  "PUB16": ["R1","fhir","intact"],
+  "PUB17": ["R1","privacy","intact"],
+  "PUB18": ["R1","lineage","intact"],
+  "PUB19": ["R1","interrupted","intact"],
+  "PUB20": ["R1","exists","intact"]
+}

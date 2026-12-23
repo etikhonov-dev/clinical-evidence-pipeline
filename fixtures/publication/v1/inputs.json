@@ -1,0 +1,26 @@
+{
+  "reconciliation_manifest": "9f3fa08b8f02f9a07905e7deb1e127d1dfa65f0dfecfe299a2133037f9ac60d6",
+  "journey": ["lab", "scan", "ct", "note", "mar", "path", "code", "copy", "amend", "replay"],
+  "cases": {
+    "PUB01": {"day":17, "sources":"journey"},
+    "PUB02": {"day":18, "sources":"journey", "baseline":true},
+    "PUB03": {"day":18, "sources":"journey", "add":["independent"], "baseline":true},
+    "PUB04": {"day":19, "sources":"journey", "baseline":true},
+    "PUB05": {"day":18, "sources":["lab","scan"]},
+    "PUB06": {"day":18, "sources":["lab","other_lab"]},
+    "PUB07": {"day":18, "sources":["lab","decimal_error"]},
+    "PUB08": {"day":18, "sources":["note"]},
+    "PUB09": {"day":18, "sources":["code"]},
+    "PUB10": {"fault":"drug_as_lab"},
+    "PUB11": {"fault":"missing_patient"},
+    "PUB12": {"fault":"omit_part"},
+    "PUB13": {"fault":"cea_times_ten"},
+    "PUB14": {"fault":"wrong_ucum"},
+    "PUB15": {"fault":"unshifted_day"},
+    "PUB16": {"fault":"restore_positive"},
+    "PUB17": {"fault":"inject_accession"},
+    "PUB18": {"fault":"drop_lineage"},
+    "PUB19": {"fault":"exit_before_replace"},
+    "PUB20": {"fault":"reuse_id"}
+  }
+}

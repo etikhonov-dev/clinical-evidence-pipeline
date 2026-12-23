@@ -58,7 +58,21 @@ for system in ("LOINC", "UCUM", "RxNorm", "SNOMED", "ICD10CM"):
         "target status or domain changed",
     )
     print(system, code, src, mapping["status"], mapping["targets"], mapping["domain"])
-for concept, label in [(32817, "EHR"), (32856, "Lab")]:
+types = [
+    (32817, "EHR"),
+    (32856, "Lab"),
+]
+if "--publication" in sys.argv or (cache / "32818.json").is_file():
+    require(
+        (cache / "32818.json").is_file(),
+        "missing administration type 32818, see docs/publication.md",
+    )
+    types.append((32818, "EHR administration record"))
+else:
+    print(
+        "Day 1 cache only. Administration type 32818 unchecked. Use --publication to require it."
+    )
+for concept, label in types:
     row = read(concept)
     require(
         (
