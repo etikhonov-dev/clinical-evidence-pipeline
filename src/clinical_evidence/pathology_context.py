@@ -13,6 +13,7 @@ class Finding:
     entity: Condition
     cue: Span
     polarity: Literal["positive", "negative", "context"] | None
+    possible: bool = False
 
 
 _NUMBERS = [
@@ -45,16 +46,40 @@ _STATUS = (
     r"not\s+free\s+of|not\s+positive(?:\s+for)?|free\s+of|negative\s+for|positive\s+for"
     r"|not\s+involved|clear|uninvolved|involved|positive|negative"
 )
-_SUPPORT = rf"(?:\s+(?:(?:by|for|of|with)\s+)?{_CANCER})?"
+_METASTASIS = r"metastas(?:is|es)"
+_NODAL = (
+    rf"(?:nodal|lymph(?:\s+|[-‐‑])node)\s+{_METASTASIS}"
+    rf"|(?:{_METASTASIS}|metastatic\s+(?:adeno)?carcinoma)\s+(?:in|to)\s+"
+    rf"(?:the\s+)?(?P<reverse_count>{_N}(?:(?:\s+of\s+|\s*/\s*){_N})?\s+)?"
+    r"(?:regional\s+)?(?:lymph\s+)?nodes?"
+)
+_SUPPORT = rf"(?:\s+(?:(?:by|for|of|with)\s+)?(?:{_CANCER}|{_METASTASIS}))?"
+_NODES = r"(?:regional\s+)?(?:lymph\s+)?nodes?"
+_NODE_LIST = (
+    r"(?:(?:regional|identified|examined|retrieved|sampled)\s+)*(?:lymph\s+)?nodes?,?\s+"
+    r"(?:(?:identified|examined|retrieved|sampled)\s+)?"
+)
+_SHOW = r"(?:shows?|contains?|demonstrates?)\s+"
 # Consume the entire expression before interpreting it, including invalid counts.
 _FINDING = re.compile(
     rf"\b(?:"
+    rf"(?P<heading>{_NODES}\s*:\s*)?"
     rf"(?P<count>(?P<n>{_N})(?:\s+of\s+(?:the\s+)?|\s*/\s*)(?P<total>{_N}))\s+"
-    rf"(?:(?:regional|identified|examined|retrieved|sampled)\s+)*(?:lymph\s+)?nodes?,?\s+"
-    rf"(?:(?:identified|examined|retrieved|sampled)\s+)?"
-    rf"(?:(?:are|is|were|was)\s+)?(?P<count_status>{_STATUS}){_SUPPORT}"
+    rf"(?(heading)|{_NODE_LIST})"
+    rf"(?:(?:are|is|were|was)\s+)?"
+    rf"(?:(?P<count_status>{_STATUS}){_SUPPORT}"
+    rf"|{_SHOW}(?P<unclear>no\s+|possible\s+)?(?:evidence\s+of\s+)?{_CANCER})"
+    rf"|(?P<reverse_no>no)\s+{_CANCER}\s+in\s+(?:the\s+)?"
+    rf"(?:(?P<examined>{_N}(?:(?:\s+of\s+|\s*/\s*){_N})?)\s+)?{_NODES}"
+    rf"|(?P<sample>{_N})\s+{_NODES},?\s+all\s+(?P<all_status>negative|positive){_SUPPORT}"
+    rf"|(?P<unsupported>{_NODES}\s+{_SHOW}(?:no\s+)?{_CANCER})"
     rf"|(?P<none>no(?:\s+evidence\s+of)?)\s+(?P<negated>{_SITE})\s+(?:(?:are|is)\s+)?(?:involved|positive){_SUPPORT}"
-    rf"|(?P<site>{_SITE}),?\s+(?:(?:are|is|were|was)\s+)?(?P<status>{_STATUS}){_SUPPORT}"
+    rf"|(?:(?P<pre_absent>absent|negative)\s+)?(?P<nodal>{_NODAL})"
+    rf"(?P<post_absent>\s*:\s*none|\s+(?:(?:is|are)\s+)?(?:absent|not\s+(?:found|identified|seen|present|detected)))?"
+    rf"|(?P<site>{_SITE})(?:\s*:\s*|,?\s+)(?:(?:are|is|were|was)\s+)?"
+    rf"(?:(?P<status>{_STATUS}){_SUPPORT}"
+    rf"|(?P<hedge>suspicious\s+for|cannot\s+exclude)\s+{_CANCER}"
+    rf"|(?P<local_no>no)\s+{_CANCER})"
     rf"|(?P<before>negative|positive|clear|uninvolved|involved)\s+(?P<modified>{_SITE}){_SUPPORT}"
     rf"|{_CANCER}\s+(?P<verb>involves)\s+(?:the\s+)?(?P<direct>{_SITE})"
     rf"|(?:(?P<absent>absent)\s+)?(?P<noun>nodal|margin)\s+involvement"
@@ -86,7 +111,9 @@ def _status(value):
     )
 
 
-def findings(text: str, span: Span):
+def findings(text: str, span: Span, part: Span | None = None):
+    # A printed specimen number in this clause is never a node count.
+    start = part.end if part and part.start == span.start else span.start
     for match in _FINDING.finditer(text, span.start, span.end):
         target = (
             match["site"]
@@ -100,11 +127,14 @@ def findings(text: str, span: Span):
         if match["count"]:
             cue = "count"
             n, total = _number(match["n"]), _number(match["total"])
-            status = _status(match["count_status"])
+            status = (
+                _status(match["count_status"]) if match["count_status"] else "positive"
+            )
             # A partial count of negative nodes cannot establish spread in the rest.
-            preceding = text[span.start : match.start()].rsplit(":", 1)[-1]
+            preceding = text[start : match.start()].rsplit(":", 1)[-1]
             if (
                 _QUANTIFIED.search(preceding)
+                or match["unclear"]
                 or not total
                 or n > total
                 or not status
@@ -113,13 +143,42 @@ def findings(text: str, span: Span):
                 polarity = None
             else:
                 polarity = "negative" if not n or status == "negative" else "positive"
+        elif match["reverse_no"] or match["sample"]:
+            cue = "reverse_no" if match["reverse_no"] else "all_status"
+            total = match["examined"] or match["sample"]
+            prefix = text[start : match.start()].rsplit(":", 1)[-1]
+            polarity = "negative" if match["reverse_no"] else _status(match[cue])
+            if _QUANTIFIED.search(prefix) or (
+                total
+                and (not re.fullmatch(_N, total, re.IGNORECASE) or not _number(total))
+            ):
+                polarity = None
+        elif match["unsupported"]:
+            # No supported numerator and denominator. Withhold the entire expression.
+            cue, polarity = "unsupported", None
+        elif match["nodal"]:
+            # Keep surrounding assertion cues outside the composed finding.
+            # Unsupported numeric qualifiers cannot imply positive spread.
+            cue, polarity = "nodal", "context"
+            prefix = text[start : match.start()].rsplit(":", 1)[-1]
+            if match["pre_absent"] or match["post_absent"]:
+                cue = "pre_absent" if match["pre_absent"] else "post_absent"
+                polarity = "negative"
+            if match["reverse_count"] or any(
+                m[0].casefold() != "no" for m in _QUANTIFIED.finditer(prefix)
+            ):
+                polarity = None
         elif match["none"] or match["absent"]:
             cue = "none" if match["none"] else "absent"
             polarity = "negative"
+        elif match["local_no"]:
+            cue, polarity = "local_no", "negative"
+        elif match["hedge"]:
+            cue, polarity = "hedge", "context"
         elif match["status"] or match["before"]:
             cue = "status" if match["status"] else "before"
             polarity = _status(match[cue])
-            prefix = text[span.start : match.start()].rsplit(":", 1)[-1]
+            prefix = text[start : match.start()].rsplit(":", 1)[-1]
             if not margin and _QUANTIFIED.search(prefix):
                 polarity = None
         elif match["verb"]:
@@ -131,4 +190,5 @@ def findings(text: str, span: Span):
             Condition(name="margin_involvement" if margin else "nodal_spread"),
             Span(start=match.start(cue), end=match.end(cue)),
             polarity,
+            possible=bool(match["hedge"]),
         )

@@ -143,3 +143,20 @@ def test_reject_inconsistent_region_or_words_outside_crop():
     ):
         with pytest.raises(ValueError):
             reconstruct(p.model_copy(update={"region": region}))
+
+
+def test_wrapped_specimen_and_nodal_finding_keep_independent_boxes():
+    a = reconstruct(
+        page(["Descending colon,", "resection: No lymph node", "metastasis."])
+    )
+    graph = extract(a, "pathology").extraction
+    (fact,) = graph.facts
+    by_id = {m.id: m for m in graph.mentions}
+    finding = by_id[fact.focus]
+    (parent,) = [r for r in fact.relations if r.kind == "FOUND_IN_SPECIMEN"]
+    assert finding.entity.name == "nodal_spread"
+    assert fact.assertion.polarity == "negative"
+    assert [b.top for b in finding.span.boxes] == [60, 60, 90]
+    assert [b.left for b in fact.assertion.cues[0].boxes] == [200]
+    assert parent.cues == (by_id[parent.target].span,)
+    assert [b.top for b in parent.cues[0].boxes] == [30, 30]

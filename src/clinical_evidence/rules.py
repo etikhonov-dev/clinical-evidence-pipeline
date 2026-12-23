@@ -15,6 +15,7 @@ from .clinical import (
     Key,
     Measurement,
     Mention,
+    Procedure,
     Record,
     Review,
     Source,
@@ -162,34 +163,103 @@ def _values(text: str) -> Iterator[Candidate]:
 
 _SITE = (
     r"(?:liver|hepatic)[ \t]+segment[ \t]+(?:VIII|VII|VI|IV|V|III|II|I)"
+    r"|(?:ascending|descending|transverse|right|left)[ \t]+colon|rectosigmoid"
     r"|sigmoid(?:[ \t]+|[-‐‑])colon|sigmoid|colon|rectum|colorectal|bowel|liver|hepatic"
     r"|lymph(?:[ \t]+|[-‐‑])nodes?|nodes?|margins?"
 )
-_PART = re.compile(
-    r"^[ \t]*(?P<part>[A-Z]|[1-9]|1[0-9]|2[0-6])[.):][ \t]+", re.MULTILINE
+# Use the same boundary grammar for both ownership and mention detection. Keep the
+# printed punctuation in the source span, including the opening parenthesis.
+_MARKER = re.compile(
+    r"(?m)(?:^[ \t]*|(?P<inline>(?<=[.;])[ \t]+))"
+    r"(?P<label>(?P<wrapped>\()?(?P<part>[A-Z]|\d+|\?)"
+    r"(?(wrapped)\)|(?:[.):]|[ \t]+-[ \t]+|\?[.):]?)))"
+    r"[ \t]*(?![\d.])"
 )
+_VALID_PART = re.compile(r"[A-Z]|[1-9]|1[0-9]|2[0-6]")
 _TISSUE = re.compile(rf"({_SITE})\b", re.IGNORECASE)
-_UNMARKED = re.compile(
-    rf"^[ \t]*({_SITE})\b(?=,?[ \t]+(?:(?:core|wedge)[ \t]+)?(?:biopsy|resection)\b)",
+_PROC = r"(?:(?:core|wedge)[ \t]+)?(?:biopsy|resection)"
+_PROCEDURE_LEAD = re.compile(rf"(?:{_PROC}|\w+[ \t]+{_PROC})\b", re.IGNORECASE)
+# Permit one wrapped line between tissue and procedure, never a paragraph.
+_GAP = r"(?:[ \t]+|[ \t]*\r?\n[ \t]*)"
+_HEADER = re.compile(
+    rf"(?:the[ \t]+)?(?:"
+    rf"(?P<first>{_SITE}),?{_GAP}{_PROC}"
+    rf"|{_PROC}[ \t]+of[ \t]+(?:the[ \t]+)?(?P<last>{_SITE}))"
+    r"\b(?=[ \t]*(?:[:.;]|\r?$|(?:shows|demonstrates|reveals)\b"
+    r"|(?:negative|positive|suspicious)[ \t]+for\b))",
     re.IGNORECASE | re.MULTILINE,
 )
+# A marked part can stand on its own. Do not recover a truncated prefix
+# of a multi-site header or a rejected procedure phrase.
+_INCOMPLETE = re.compile(
+    rf"[ \t]*(?:,[ \t]*)?(?:and\b|or\b|[/&]|{_PROC}\b"
+    rf"|(?:{_SITE})\b(?![ \t]+(?:clear|negative|positive|involved|uninvolved)\b))",
+    re.IGNORECASE,
+)
+
+
+def _headers(text):
+    for line in re.finditer(r"(?m)^[ \t]*(?=\S)", text):
+        if header := _HEADER.match(text, line.end()):
+            yield header
+
+
+def _markers(text):
+    for marker in _MARKER.finditer(text):
+        # Inline list numbers need evidence of a specimen heading.
+        if (
+            marker["inline"]
+            and marker["part"].isdigit()
+            and not (
+                _TISSUE.match(text, marker.end())
+                or _PROCEDURE_LEAD.match(text, marker.end())
+            )
+        ):
+            continue
+        yield marker
+
+
+def part_boundaries(text: str) -> set[int]:
+    """A fresh header ends the previous part even if no new owner is accepted."""
+    markers = tuple(_markers(text))
+    boundaries = {m.start("label") for m in markers}
+    boundaries.update(h.start() for h in _headers(text))
+    # A missing line break can also hide an unmarked procedure. Do not
+    # split between the part label and its own tissue.
+    bodies = {m.end() for m in markers}
+    for gap in re.finditer(r"(?<=[.;])[ \t]+", text):
+        if gap.end() not in bodies and _HEADER.match(text, gap.end()):
+            boundaries.add(gap.end())
+    return boundaries
 
 
 def _specimens(text: str) -> Iterator[Candidate]:
     """The caller supplies the selected pathology diagnosis section only."""
-    markers = list(_PART.finditer(text))
-    if markers or re.search(r"^[ \t]*\d+[.):][ \t]+", text, re.MULTILINE):
+    markers = tuple(_markers(text))
+    if markers:
         for marker in markers:
-            site = _TISSUE.match(text, marker.end())
-            if site:
-                yield _specimen(marker.start("part"), site, marker["part"])
+            if "?" in marker["label"] or not _VALID_PART.fullmatch(marker["part"]):
+                continue
+            start = marker.start("label")
+            header = _HEADER.match(text, marker.end())
+            if header:
+                yield _from_header(start, header, marker["part"])
+            elif (site := _TISSUE.match(text, marker.end())) and not _INCOMPLETE.match(
+                text, site.end()
+            ):
+                yield _specimen(start, site.end(), site[1], marker["part"])
     else:
-        for site in _UNMARKED.finditer(text):
-            yield _specimen(site.start(1), site, "unmarked")
+        for header in _headers(text):
+            yield _from_header(header.start(), header, "unmarked")
 
 
-def _specimen(start: int, match: re.Match, part: str) -> Candidate:
-    tissue = match[1].casefold()
+def _from_header(start, header, part):
+    group = "first" if header["first"] else "last"
+    return _specimen(start, header.end(group), header[group], part)
+
+
+def _specimen(start: int, end: int, tissue: str, part: str) -> Candidate:
+    tissue = tissue.casefold()
     if tissue.startswith(("liver", "hepatic")):
         site = "liver"
     elif "node" in tissue:
@@ -199,9 +269,9 @@ def _specimen(start: int, match: re.Match, part: str) -> Candidate:
     else:
         site = "bowel"
     return Candidate(
-        span=Span(start=start, end=match.end(1)),
+        span=Span(start=start, end=end),
         entity=Specimen(part=part, site=site),
-        detector="specimen-v1",
+        detector="specimen-v2",
     )
 
 
@@ -362,9 +432,20 @@ def resolve(text: str, candidates: Iterable[Candidate]) -> Recognition:
             outer, inner = inner, outer
         if (
             isinstance(outer.entity, Specimen)
-            and isinstance(inner.entity, Anatomy)
             and outer.span.end >= inner.span.end
-            and _compatible(outer.entity, inner.entity)
+            and (
+                (
+                    isinstance(inner.entity, Anatomy)
+                    and _compatible(outer.entity, inner.entity)
+                )
+                or (
+                    "specimen-v2" in outer.detectors
+                    and isinstance(inner.entity, Procedure)
+                    and inner.entity.name in {"biopsy", "resection"}
+                    and text[inner.span.start : inner.span.end].casefold()
+                    == inner.entity.name
+                )
+            )
         ):
             continue
         pending.update((i, j))

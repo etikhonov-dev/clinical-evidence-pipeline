@@ -7,7 +7,7 @@ from itertools import pairwise
 from .clinical import Assertion, Mention, Review, Source, Span, Specimen
 from .context_rules import BY_FIRST, Axis, CueRule
 from .pathology_context import findings
-from .rules import Recognition, Token, tokenize
+from .rules import Recognition, Token, part_boundaries, tokenize
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,7 +30,6 @@ _HEADER = re.compile(
     r"assessment|impression|final (?:(?:surgical )?pathology |pathologic )?diagnosis|"
     r"diagnosis|plan|oncology visit|current assessment)(?=[ \t]*(?::|$|\r))"
 )
-_MARKER = re.compile(r"(?m)^[ \t]*([A-Z]|\d+)[.):][ \t]+")
 _ABBREVIATIONS = {"dr", "mrs", "ms", "mr", "vs"}
 
 
@@ -177,11 +176,7 @@ def _clauses(
         for m in recognition.mentions
         if isinstance(m.entity, Specimen)
     }
-    markers = (
-        {m.start(1) for m in _MARKER.finditer(text)}
-        if source.kind == "pathology"
-        else set()
-    )
+    markers = part_boundaries(text) if source.kind == "pathology" else set()
     tokens = tokenize(text)
     targets = {
         m.span.start
@@ -416,14 +411,15 @@ def _targets(local, derived, blocked, pathology):
             detectors=("context-v1",),
         )
         derived.append(target)
-        if finding.polarity == "context":
+        if finding.possible:
+            axis, value = "certainty", "possible"
+        elif finding.polarity == "context":
             yield target, support, []
             continue
-        axis, value = (
-            ("polarity", finding.polarity)
-            if finding.polarity
-            else ("review", "invalid_count")
-        )
+        elif finding.polarity:
+            axis, value = "polarity", finding.polarity
+        else:
+            axis, value = "review", "invalid_count"
         cue = CueMatch(
             "pathology." + finding.entity.name + "." + value,
             finding.cue,
@@ -459,7 +455,21 @@ def detect_assertions(
     mentions = recognition.mentions
     for block in blocks:
         specific = (
-            tuple(findings(text, block.span)) if source.kind == "pathology" else ()
+            tuple(findings(text, block.span, block.part))
+            if source.kind == "pathology"
+            else ()
+        )
+        # An immediately pre-nominal hedge belongs to the specific finding.
+        # It must not also travel backward onto an earlier primary tumor.
+        specific_starts = {f.span.start for f in specific}
+        adjacent = (
+            {
+                left.end: right.start
+                for left, right in pairwise(block.tokens)
+                if right.start in specific_starts
+            }
+            if specific
+            else {}
         )
         triggers = {}
         start = index
@@ -490,6 +500,12 @@ def detect_assertions(
             matches.extend(
                 hit
                 for rule, cue in triggers[kind]
+                if not (
+                    rule.axis == "certainty"
+                    and rule.direction == "either"
+                    and cue.end in adjacent
+                    and adjacent[cue.end] != m.span.start
+                )
                 if (hit := _match(rule, cue, block, m))
             )
             decision = _interpret(text, block, m, matches, support)
