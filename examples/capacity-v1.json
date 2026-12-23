@@ -1,0 +1,576 @@
+{
+  "assumptions": {
+    "hardware": {
+      "cloud_vm_usd_per_hour": 0.38,
+      "max_target_utilization": 0.7,
+      "node_profile": "8 vCPU / 16 GiB RAM local workstation or single CPU VM",
+      "node_ram_gib": 16.0,
+      "node_vcpus": 8,
+      "on_prem_node_usd_per_year": 1200.0,
+      "worker_memory_cap_gib": 6.0,
+      "worker_threads": 2
+    },
+    "review_cost": {
+      "fte_hours_per_year": 1920.0,
+      "minutes_per_flagged_review": 4.0,
+      "minutes_per_full_manual_abstraction": 12.0,
+      "reviewer_hourly_usd": 65.0
+    }
+  },
+  "disclaimer": "Illustrative planning model parameterized by local synthetic benchmark measurements and explicit cost assumptions; not a vendor quote or hospital SLA.",
+  "scope": "capacity_and_review_cost_model",
+  "variants": {
+    "hybrid": {
+      "review_sensitivity": [
+        {
+          "annual_review_cost_usd": 0.0,
+          "annual_review_hours": 0.0,
+          "annual_reviewed_docs": 0,
+          "required_reviewer_ftes": 0.0,
+          "review_rate": 0.0,
+          "review_share_of_total_on_prem": 0.0,
+          "total_usd_per_doc_on_prem": 0.0185
+        },
+        {
+          "annual_review_cost_usd": 28166.67,
+          "annual_review_hours": 433.33,
+          "annual_reviewed_docs": 6500,
+          "required_reviewer_ftes": 0.226,
+          "review_rate": 0.1,
+          "review_share_of_total_on_prem": 0.9591,
+          "total_usd_per_doc_on_prem": 0.4518
+        },
+        {
+          "annual_review_cost_usd": 46956.0,
+          "annual_review_hours": 722.4,
+          "annual_reviewed_docs": 10836,
+          "required_reviewer_ftes": 0.376,
+          "review_rate": 0.1667,
+          "review_share_of_total_on_prem": 0.9751,
+          "total_usd_per_doc_on_prem": 0.7409
+        },
+        {
+          "annual_review_cost_usd": 84500.0,
+          "annual_review_hours": 1300.0,
+          "annual_reviewed_docs": 19500,
+          "required_reviewer_ftes": 0.677,
+          "review_rate": 0.3,
+          "review_share_of_total_on_prem": 0.986,
+          "total_usd_per_doc_on_prem": 1.3185
+        },
+        {
+          "annual_review_cost_usd": 140833.33,
+          "annual_review_hours": 2166.67,
+          "annual_reviewed_docs": 32500,
+          "required_reviewer_ftes": 1.128,
+          "review_rate": 0.5,
+          "review_share_of_total_on_prem": 0.9916,
+          "total_usd_per_doc_on_prem": 2.1851
+        },
+        {
+          "annual_review_cost_usd": 281666.67,
+          "annual_review_hours": 4333.33,
+          "annual_reviewed_docs": 65000,
+          "required_reviewer_ftes": 2.257,
+          "review_rate": 1.0,
+          "review_share_of_total_on_prem": 0.9958,
+          "total_usd_per_doc_on_prem": 4.3518
+        }
+      ],
+      "scenarios": [
+        {
+          "arrivals": {
+            "annual_documents": 65000,
+            "average_docs_per_hour": 25.0,
+            "peak_docs_per_hour": 75.0
+          },
+          "costs": {
+            "annual_cloud_always_on_usd": 3328.8,
+            "annual_cloud_batch_usd": 988.0,
+            "annual_on_prem_hardware_usd": 1200.0,
+            "annual_review_cost_usd": 46956.0,
+            "annual_review_hours": 722.4,
+            "annual_reviewed_docs": 10836,
+            "baseline_full_manual_cost_usd": 845000.0,
+            "hardware_usd_per_doc_on_prem": 0.01846,
+            "required_reviewer_ftes": 0.376,
+            "review_share_of_total_on_prem": 0.9751,
+            "review_usd_per_doc": 0.7224,
+            "total_annual_cloud_batch_plus_review_usd": 47944.0,
+            "total_annual_on_prem_plus_review_usd": 48156.0,
+            "total_usd_per_doc_on_prem": 0.7409
+          },
+          "scenario": {
+            "daily_operating_hours": 10.0,
+            "documents_per_day": 250,
+            "name": "single_center_in_template",
+            "operating_days_per_year": 260,
+            "pages_per_scanned_pdf": 2.0,
+            "peak_burst_multiplier": 3.0,
+            "releases_per_day": 4,
+            "review_rate": 0.1667,
+            "scanned_pdf_fraction": 0.25
+          },
+          "service": {
+            "expected_extract_seconds_per_doc": 0.101524,
+            "publish_release_seconds": 0.119735,
+            "single_worker_docs_per_hour": 35459.64
+          },
+          "sizing": {
+            "duckdb_writer_daily_seconds": 0.479,
+            "duckdb_writer_peak_utilization": 4e-05,
+            "duckdb_writer_within_target": true,
+            "max_workers_per_node_by_cap_ram": 2,
+            "max_workers_per_node_by_cpu": 4,
+            "max_workers_per_node_by_measured_rss": 26,
+            "peak_extract_utilization": 0.0021,
+            "required_extract_workers": 1,
+            "required_nodes": 1,
+            "single_node_peak_utilization": 0.0011,
+            "workers_per_node": 2
+          }
+        },
+        {
+          "arrivals": {
+            "annual_documents": 65000,
+            "average_docs_per_hour": 25.0,
+            "peak_docs_per_hour": 75.0
+          },
+          "costs": {
+            "annual_cloud_always_on_usd": 3328.8,
+            "annual_cloud_batch_usd": 988.0,
+            "annual_on_prem_hardware_usd": 1200.0,
+            "annual_review_cost_usd": 281666.67,
+            "annual_review_hours": 4333.33,
+            "annual_reviewed_docs": 65000,
+            "baseline_full_manual_cost_usd": 845000.0,
+            "hardware_usd_per_doc_on_prem": 0.01846,
+            "required_reviewer_ftes": 2.257,
+            "review_share_of_total_on_prem": 0.9958,
+            "review_usd_per_doc": 4.3333,
+            "total_annual_cloud_batch_plus_review_usd": 282654.67,
+            "total_annual_on_prem_plus_review_usd": 282866.67,
+            "total_usd_per_doc_on_prem": 4.3518
+          },
+          "scenario": {
+            "daily_operating_hours": 10.0,
+            "documents_per_day": 250,
+            "name": "single_center_current_real_pathology",
+            "operating_days_per_year": 260,
+            "pages_per_scanned_pdf": 2.0,
+            "peak_burst_multiplier": 3.0,
+            "releases_per_day": 4,
+            "review_rate": 1.0,
+            "scanned_pdf_fraction": 1.0
+          },
+          "service": {
+            "expected_extract_seconds_per_doc": 0.371042,
+            "publish_release_seconds": 0.119735,
+            "single_worker_docs_per_hour": 9702.41
+          },
+          "sizing": {
+            "duckdb_writer_daily_seconds": 0.479,
+            "duckdb_writer_peak_utilization": 4e-05,
+            "duckdb_writer_within_target": true,
+            "max_workers_per_node_by_cap_ram": 2,
+            "max_workers_per_node_by_cpu": 4,
+            "max_workers_per_node_by_measured_rss": 26,
+            "peak_extract_utilization": 0.0077,
+            "required_extract_workers": 1,
+            "required_nodes": 1,
+            "single_node_peak_utilization": 0.0039,
+            "workers_per_node": 2
+          }
+        },
+        {
+          "arrivals": {
+            "annual_documents": 650000,
+            "average_docs_per_hour": 250.0,
+            "peak_docs_per_hour": 750.0
+          },
+          "costs": {
+            "annual_cloud_always_on_usd": 3328.8,
+            "annual_cloud_batch_usd": 988.0,
+            "annual_on_prem_hardware_usd": 1200.0,
+            "annual_review_cost_usd": 704166.67,
+            "annual_review_hours": 10833.33,
+            "annual_reviewed_docs": 162500,
+            "baseline_full_manual_cost_usd": 8450000.0,
+            "hardware_usd_per_doc_on_prem": 0.00185,
+            "required_reviewer_ftes": 5.642,
+            "review_share_of_total_on_prem": 0.9983,
+            "review_usd_per_doc": 1.0833,
+            "total_annual_cloud_batch_plus_review_usd": 705154.67,
+            "total_annual_on_prem_plus_review_usd": 705366.67,
+            "total_usd_per_doc_on_prem": 1.0852
+          },
+          "scenario": {
+            "daily_operating_hours": 10.0,
+            "documents_per_day": 2500,
+            "name": "regional_network_10x",
+            "operating_days_per_year": 260,
+            "pages_per_scanned_pdf": 2.0,
+            "peak_burst_multiplier": 3.0,
+            "releases_per_day": 10,
+            "review_rate": 0.25,
+            "scanned_pdf_fraction": 0.25
+          },
+          "service": {
+            "expected_extract_seconds_per_doc": 0.101524,
+            "publish_release_seconds": 0.119735,
+            "single_worker_docs_per_hour": 35459.64
+          },
+          "sizing": {
+            "duckdb_writer_daily_seconds": 1.197,
+            "duckdb_writer_peak_utilization": 0.0001,
+            "duckdb_writer_within_target": true,
+            "max_workers_per_node_by_cap_ram": 2,
+            "max_workers_per_node_by_cpu": 4,
+            "max_workers_per_node_by_measured_rss": 26,
+            "peak_extract_utilization": 0.0212,
+            "required_extract_workers": 1,
+            "required_nodes": 1,
+            "single_node_peak_utilization": 0.0106,
+            "workers_per_node": 2
+          }
+        },
+        {
+          "arrivals": {
+            "annual_documents": 2600000,
+            "average_docs_per_hour": 1000.0,
+            "peak_docs_per_hour": 3000.0
+          },
+          "costs": {
+            "annual_cloud_always_on_usd": 3328.8,
+            "annual_cloud_batch_usd": 988.0,
+            "annual_on_prem_hardware_usd": 1200.0,
+            "annual_review_cost_usd": 2816666.67,
+            "annual_review_hours": 43333.33,
+            "annual_reviewed_docs": 650000,
+            "baseline_full_manual_cost_usd": 33800000.0,
+            "hardware_usd_per_doc_on_prem": 0.00046,
+            "required_reviewer_ftes": 22.569,
+            "review_share_of_total_on_prem": 0.9996,
+            "review_usd_per_doc": 1.0833,
+            "total_annual_cloud_batch_plus_review_usd": 2817654.67,
+            "total_annual_on_prem_plus_review_usd": 2817866.67,
+            "total_usd_per_doc_on_prem": 1.0838
+          },
+          "scenario": {
+            "daily_operating_hours": 10.0,
+            "documents_per_day": 10000,
+            "name": "backlog_replay_stress",
+            "operating_days_per_year": 260,
+            "pages_per_scanned_pdf": 2.0,
+            "peak_burst_multiplier": 3.0,
+            "releases_per_day": 24,
+            "review_rate": 0.25,
+            "scanned_pdf_fraction": 1.0
+          },
+          "service": {
+            "expected_extract_seconds_per_doc": 0.371042,
+            "publish_release_seconds": 0.119735,
+            "single_worker_docs_per_hour": 9702.41
+          },
+          "sizing": {
+            "duckdb_writer_daily_seconds": 2.874,
+            "duckdb_writer_peak_utilization": 0.000239,
+            "duckdb_writer_within_target": true,
+            "max_workers_per_node_by_cap_ram": 2,
+            "max_workers_per_node_by_cpu": 4,
+            "max_workers_per_node_by_measured_rss": 26,
+            "peak_extract_utilization": 0.3092,
+            "required_extract_workers": 1,
+            "required_nodes": 1,
+            "single_node_peak_utilization": 0.1546,
+            "workers_per_node": 2
+          }
+        }
+      ],
+      "timings": {
+        "ocr_page_seconds": 0.185521,
+        "peak_worker_memory_gib": 0.59490966796875,
+        "publish_release_seconds": 0.119735,
+        "text_doc_seconds": 0.0116845,
+        "variant": "hybrid"
+      },
+      "worker_threads": 2
+    },
+    "rules": {
+      "review_sensitivity": [
+        {
+          "annual_review_cost_usd": 0.0,
+          "annual_review_hours": 0.0,
+          "annual_reviewed_docs": 0,
+          "required_reviewer_ftes": 0.0,
+          "review_rate": 0.0,
+          "review_share_of_total_on_prem": 0.0,
+          "total_usd_per_doc_on_prem": 0.0185
+        },
+        {
+          "annual_review_cost_usd": 28166.67,
+          "annual_review_hours": 433.33,
+          "annual_reviewed_docs": 6500,
+          "required_reviewer_ftes": 0.226,
+          "review_rate": 0.1,
+          "review_share_of_total_on_prem": 0.9591,
+          "total_usd_per_doc_on_prem": 0.4518
+        },
+        {
+          "annual_review_cost_usd": 46956.0,
+          "annual_review_hours": 722.4,
+          "annual_reviewed_docs": 10836,
+          "required_reviewer_ftes": 0.376,
+          "review_rate": 0.1667,
+          "review_share_of_total_on_prem": 0.9751,
+          "total_usd_per_doc_on_prem": 0.7409
+        },
+        {
+          "annual_review_cost_usd": 84500.0,
+          "annual_review_hours": 1300.0,
+          "annual_reviewed_docs": 19500,
+          "required_reviewer_ftes": 0.677,
+          "review_rate": 0.3,
+          "review_share_of_total_on_prem": 0.986,
+          "total_usd_per_doc_on_prem": 1.3185
+        },
+        {
+          "annual_review_cost_usd": 140833.33,
+          "annual_review_hours": 2166.67,
+          "annual_reviewed_docs": 32500,
+          "required_reviewer_ftes": 1.128,
+          "review_rate": 0.5,
+          "review_share_of_total_on_prem": 0.9916,
+          "total_usd_per_doc_on_prem": 2.1851
+        },
+        {
+          "annual_review_cost_usd": 281666.67,
+          "annual_review_hours": 4333.33,
+          "annual_reviewed_docs": 65000,
+          "required_reviewer_ftes": 2.257,
+          "review_rate": 1.0,
+          "review_share_of_total_on_prem": 0.9958,
+          "total_usd_per_doc_on_prem": 4.3518
+        }
+      ],
+      "scenarios": [
+        {
+          "arrivals": {
+            "annual_documents": 65000,
+            "average_docs_per_hour": 25.0,
+            "peak_docs_per_hour": 75.0
+          },
+          "costs": {
+            "annual_cloud_always_on_usd": 3328.8,
+            "annual_cloud_batch_usd": 988.0,
+            "annual_on_prem_hardware_usd": 1200.0,
+            "annual_review_cost_usd": 46956.0,
+            "annual_review_hours": 722.4,
+            "annual_reviewed_docs": 10836,
+            "baseline_full_manual_cost_usd": 845000.0,
+            "hardware_usd_per_doc_on_prem": 0.01846,
+            "required_reviewer_ftes": 0.376,
+            "review_share_of_total_on_prem": 0.9751,
+            "review_usd_per_doc": 0.7224,
+            "total_annual_cloud_batch_plus_review_usd": 47944.0,
+            "total_annual_on_prem_plus_review_usd": 48156.0,
+            "total_usd_per_doc_on_prem": 0.7409
+          },
+          "scenario": {
+            "daily_operating_hours": 10.0,
+            "documents_per_day": 250,
+            "name": "single_center_in_template",
+            "operating_days_per_year": 260,
+            "pages_per_scanned_pdf": 2.0,
+            "peak_burst_multiplier": 3.0,
+            "releases_per_day": 4,
+            "review_rate": 0.1667,
+            "scanned_pdf_fraction": 0.25
+          },
+          "service": {
+            "expected_extract_seconds_per_doc": 0.082029,
+            "publish_release_seconds": 0.119735,
+            "single_worker_docs_per_hour": 43887.12
+          },
+          "sizing": {
+            "duckdb_writer_daily_seconds": 0.479,
+            "duckdb_writer_peak_utilization": 4e-05,
+            "duckdb_writer_within_target": true,
+            "max_workers_per_node_by_cap_ram": 2,
+            "max_workers_per_node_by_cpu": 8,
+            "max_workers_per_node_by_measured_rss": 112,
+            "peak_extract_utilization": 0.0017,
+            "required_extract_workers": 1,
+            "required_nodes": 1,
+            "single_node_peak_utilization": 0.0009,
+            "workers_per_node": 2
+          }
+        },
+        {
+          "arrivals": {
+            "annual_documents": 65000,
+            "average_docs_per_hour": 25.0,
+            "peak_docs_per_hour": 75.0
+          },
+          "costs": {
+            "annual_cloud_always_on_usd": 3328.8,
+            "annual_cloud_batch_usd": 988.0,
+            "annual_on_prem_hardware_usd": 1200.0,
+            "annual_review_cost_usd": 281666.67,
+            "annual_review_hours": 4333.33,
+            "annual_reviewed_docs": 65000,
+            "baseline_full_manual_cost_usd": 845000.0,
+            "hardware_usd_per_doc_on_prem": 0.01846,
+            "required_reviewer_ftes": 2.257,
+            "review_share_of_total_on_prem": 0.9958,
+            "review_usd_per_doc": 4.3333,
+            "total_annual_cloud_batch_plus_review_usd": 282654.67,
+            "total_annual_on_prem_plus_review_usd": 282866.67,
+            "total_usd_per_doc_on_prem": 4.3518
+          },
+          "scenario": {
+            "daily_operating_hours": 10.0,
+            "documents_per_day": 250,
+            "name": "single_center_current_real_pathology",
+            "operating_days_per_year": 260,
+            "pages_per_scanned_pdf": 2.0,
+            "peak_burst_multiplier": 3.0,
+            "releases_per_day": 4,
+            "review_rate": 1.0,
+            "scanned_pdf_fraction": 1.0
+          },
+          "service": {
+            "expected_extract_seconds_per_doc": 0.327428,
+            "publish_release_seconds": 0.119735,
+            "single_worker_docs_per_hour": 10994.78
+          },
+          "sizing": {
+            "duckdb_writer_daily_seconds": 0.479,
+            "duckdb_writer_peak_utilization": 4e-05,
+            "duckdb_writer_within_target": true,
+            "max_workers_per_node_by_cap_ram": 2,
+            "max_workers_per_node_by_cpu": 8,
+            "max_workers_per_node_by_measured_rss": 112,
+            "peak_extract_utilization": 0.0068,
+            "required_extract_workers": 1,
+            "required_nodes": 1,
+            "single_node_peak_utilization": 0.0034,
+            "workers_per_node": 2
+          }
+        },
+        {
+          "arrivals": {
+            "annual_documents": 650000,
+            "average_docs_per_hour": 250.0,
+            "peak_docs_per_hour": 750.0
+          },
+          "costs": {
+            "annual_cloud_always_on_usd": 3328.8,
+            "annual_cloud_batch_usd": 988.0,
+            "annual_on_prem_hardware_usd": 1200.0,
+            "annual_review_cost_usd": 704166.67,
+            "annual_review_hours": 10833.33,
+            "annual_reviewed_docs": 162500,
+            "baseline_full_manual_cost_usd": 8450000.0,
+            "hardware_usd_per_doc_on_prem": 0.00185,
+            "required_reviewer_ftes": 5.642,
+            "review_share_of_total_on_prem": 0.9983,
+            "review_usd_per_doc": 1.0833,
+            "total_annual_cloud_batch_plus_review_usd": 705154.67,
+            "total_annual_on_prem_plus_review_usd": 705366.67,
+            "total_usd_per_doc_on_prem": 1.0852
+          },
+          "scenario": {
+            "daily_operating_hours": 10.0,
+            "documents_per_day": 2500,
+            "name": "regional_network_10x",
+            "operating_days_per_year": 260,
+            "pages_per_scanned_pdf": 2.0,
+            "peak_burst_multiplier": 3.0,
+            "releases_per_day": 10,
+            "review_rate": 0.25,
+            "scanned_pdf_fraction": 0.25
+          },
+          "service": {
+            "expected_extract_seconds_per_doc": 0.082029,
+            "publish_release_seconds": 0.119735,
+            "single_worker_docs_per_hour": 43887.12
+          },
+          "sizing": {
+            "duckdb_writer_daily_seconds": 1.197,
+            "duckdb_writer_peak_utilization": 0.0001,
+            "duckdb_writer_within_target": true,
+            "max_workers_per_node_by_cap_ram": 2,
+            "max_workers_per_node_by_cpu": 8,
+            "max_workers_per_node_by_measured_rss": 112,
+            "peak_extract_utilization": 0.0171,
+            "required_extract_workers": 1,
+            "required_nodes": 1,
+            "single_node_peak_utilization": 0.0085,
+            "workers_per_node": 2
+          }
+        },
+        {
+          "arrivals": {
+            "annual_documents": 2600000,
+            "average_docs_per_hour": 1000.0,
+            "peak_docs_per_hour": 3000.0
+          },
+          "costs": {
+            "annual_cloud_always_on_usd": 3328.8,
+            "annual_cloud_batch_usd": 988.0,
+            "annual_on_prem_hardware_usd": 1200.0,
+            "annual_review_cost_usd": 2816666.67,
+            "annual_review_hours": 43333.33,
+            "annual_reviewed_docs": 650000,
+            "baseline_full_manual_cost_usd": 33800000.0,
+            "hardware_usd_per_doc_on_prem": 0.00046,
+            "required_reviewer_ftes": 22.569,
+            "review_share_of_total_on_prem": 0.9996,
+            "review_usd_per_doc": 1.0833,
+            "total_annual_cloud_batch_plus_review_usd": 2817654.67,
+            "total_annual_on_prem_plus_review_usd": 2817866.67,
+            "total_usd_per_doc_on_prem": 1.0838
+          },
+          "scenario": {
+            "daily_operating_hours": 10.0,
+            "documents_per_day": 10000,
+            "name": "backlog_replay_stress",
+            "operating_days_per_year": 260,
+            "pages_per_scanned_pdf": 2.0,
+            "peak_burst_multiplier": 3.0,
+            "releases_per_day": 24,
+            "review_rate": 0.25,
+            "scanned_pdf_fraction": 1.0
+          },
+          "service": {
+            "expected_extract_seconds_per_doc": 0.327428,
+            "publish_release_seconds": 0.119735,
+            "single_worker_docs_per_hour": 10994.78
+          },
+          "sizing": {
+            "duckdb_writer_daily_seconds": 2.874,
+            "duckdb_writer_peak_utilization": 0.000239,
+            "duckdb_writer_within_target": true,
+            "max_workers_per_node_by_cap_ram": 2,
+            "max_workers_per_node_by_cpu": 8,
+            "max_workers_per_node_by_measured_rss": 112,
+            "peak_extract_utilization": 0.2729,
+            "required_extract_workers": 1,
+            "required_nodes": 1,
+            "single_node_peak_utilization": 0.1364,
+            "workers_per_node": 2
+          }
+        }
+      ],
+      "timings": {
+        "ocr_page_seconds": 0.163714,
+        "peak_worker_memory_gib": 0.14239501953125,
+        "publish_release_seconds": 0.119735,
+        "text_doc_seconds": 0.00022883333333333336,
+        "variant": "rules"
+      },
+      "worker_threads": 1
+    }
+  }
+}

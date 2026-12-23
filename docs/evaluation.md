@@ -273,4 +273,6 @@ The original frozen reference and primary `0/10` scores are preserved unchanged.
 No extractor or scorer changes were made after inspecting H1–H3. These three
 single-reviewer reports demonstrate safe abstention under header and grammar
 drift and cannot establish population accuracy, whole-report extraction
-performance, de-identification safety or registry accuracy.
+performance, de-identification safety or registry accuracy. For cold/warm
+benchmarks against the 6 GiB memory target, synthetic template-drift triggers
+and capacity and review cost modeling, see [operations](operations.md).

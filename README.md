@@ -62,6 +62,8 @@ cat runs/first/manifest.json
 
 The [local worksheet and annotation protocol](docs/annotation.md) guide a single reviewer through one development report and three held-out reports. The worksheet renders page images without OCR. Reference labels and traces stay private. The locked primary run on H1–H3 yielded 0/10 linked facts and 0 false positives for both variants, with all misses routed to review; see [the reviewed aggregates and error attribution](docs/evaluation.md#held-out-primary-evaluation-h1h3).
 
+For cold vs. warm throughput, process-tree memory against the 6 GiB target, synthetic template-drift detection and peak-arrival capacity and review cost modeling, see [runtime, memory, template drift and cost](docs/operations.md).
+
 ## Walk through the code
 
 1. Read [expected results](fixtures/expected.json) independently of [source input](fixtures/cea.json). The demo reads the source. Tests read the expected results.
