@@ -1,12 +1,22 @@
 # Clinical evidence pipeline
 
-**Can you trace a clinical result back to its source after harmonization?** This local research project follows synthetic colorectal cancer evidence into OMOP CDM 5.4 and FHIR R4. The first working example is a serum CEA result. The [implementation contract](docs/implementation.md) describes the planned pathology amendment, privacy gates and multimodal evaluation.
+**Can you trace a clinical result back to its source after harmonization?** This local research project follows synthetic colorectal cancer evidence into OMOP CDM 5.4 and FHIR R4. A signed pathology result qualifies a fictional patient on January 15. A correction on January 18 removes that support while the independent diagnosis code remains. [Trace the change from R1 to R2 in DuckDB](docs/reconciliation.md) or inspect the [implementation contract](docs/implementation.md).
 
 | Source | Accepted evidence | OMOP | FHIR |
 |---|---|---|---|
 | [Synthetic lab](fixtures/cea.json), revision 1, field `/value` | 9.8 ng/mL on 2025-01-11 after a seven-day shift | MEASUREMENT 1, concept 3003785, unit 8842 | [Observation obs-1](examples/bundle.json), LOINC 2039-6 |
 
 The real research workbook has 168 numeric CEA values without a declared unit. None enter this example. The synthetic source explicitly supplies the specimen, result status, dates and unit.
+
+## Inspect the release that changed the registry
+
+R1 and R2 each contain seven FHIR resources, one OMOP measurement and one drug exposure. A signed correction changes part A from positive to insufficient. Part B stays negative. The independent C78.7 code stays under mapping review. [Trace both parts through DuckDB and FHIR](docs/publication.md) and see why a failed replacement leaves R1 readable.
+
+After [setup](#run-it), run the [20 frozen publication challenges](fixtures/publication/v1/protocol.md) and build both releases in a fresh directory.
+
+```sh
+uv run --no-sync python -m clinical_evidence.publication_demo --out runs/publication
+```
 
 ## What should extraction get right?
 
@@ -17,6 +27,16 @@ Follow [one note through the typed evidence model](docs/clinical.md) to see how 
 [Trace a scanned CEA result to its pixels](docs/ocr.md) with local Poppler and Tesseract. The synthetic scan reads 9.8 ng/mL. A separate injected decimal error produces a review and zero resolved measurements.
 
 [See what happens when OCR misses an identifier](docs/privacy.md). A synthetic scan loses every accession word from OCR. The privacy check still clears the identifying pixels and verifies the preserved CEA result. Two unsafe text controls are quarantined.
+
+[Measure a tumor mask from CT and SEG](docs/imaging.md). Fourteen synthetic cases exercise geometry, overlapping masks and privacy. A separate local check measures three existing tumor annotations in a TCIA study. Real images stay local and supply no diagnosis or registry eligibility.
+
+## Reconcile a patient journey
+
+Run the [18 frozen challenges](fixtures/reconciliation/v1/protocol.md) and compare the two internal snapshots, a stale replay and an independent positive biopsy. The demo uses unshifted synthetic dates. The [walkthrough](docs/reconciliation.md) includes the SQL to inspect the evidence behind each decision.
+
+```sh
+uv run --no-sync python -m clinical_evidence.reconciliation_demo
+```
 
 ## Run it
 
@@ -29,7 +49,7 @@ uv run --offline --frozen python scripts/trace.py runs/first
 uv run --offline --frozen pytest -q
 ```
 
-Choose a fresh output directory for each run. To retain installed research dependencies while running the example, use `uv run --no-sync` after the optional setup in [the local checks](docs/day1.md). A successful build writes a DuckDB file, a FHIR collection and a [candidate manifest](examples/manifest.json). There is no current release yet.
+Choose a fresh output directory for each run. To retain installed research dependencies while running the example, use `uv run --no-sync` after the optional setup in [the local checks](docs/day1.md). A successful build writes a DuckDB file, a FHIR collection and a [candidate manifest](examples/manifest.json). This single-result example stops before publication. The release demo above switches CURRENT after joint validation.
 
 Verify the two SHA-256 values in the manifest against the files as read, including whitespace. The public date policy is recorded separately as `synthetic-v1`.
 
@@ -50,4 +70,4 @@ The [local worksheet and annotation protocol](docs/annotation.md) guide a single
 4. Compare the [DuckDB schema](src/clinical_evidence/schema.sql) with the [example bundle](examples/bundle.json). Both projections consume one event. The [trace script](scripts/trace.py) prints the path from the source field to the measurement and Observation ID. Its validator also joins PERSON and OBSERVATION_PERIOD and checks the database against `bundle.json` in the run directory you supplied.
 5. Read the [negative tests](tests/test_demo.py). A tenfold result error, a broken patient reference or missing evidence must fail validation.
 
-See [measured feasibility, data credits, reproducibility and warnings](docs/day1.md). This is a one-result engineering demonstration. Real records are excluded from exports. It provides no production privacy, accuracy or clinical safety guarantee.
+See [measured feasibility, data credits, reproducibility and warnings](docs/day1.md). This is a single-patient engineering demonstration. Real records are excluded from exports. It provides no production privacy, accuracy or clinical safety guarantee.
