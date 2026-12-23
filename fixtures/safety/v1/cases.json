@@ -1,0 +1,233 @@
+{
+  "pathology": [
+    {
+      "id": "SAFE01",
+      "text": "A. Hepatic-flexure, right hemicolectomy: Carcinoma.",
+      "facts": [
+        [
+          "A",
+          "bowel",
+          "carcinoma",
+          "present"
+        ]
+      ],
+      "review": null
+    },
+    {
+      "id": "SAFE02",
+      "text": "A. Hepatic\nflexure, right hemicolectomy: Carcinoma.",
+      "facts": [
+        [
+          "A",
+          "bowel",
+          "carcinoma",
+          "present"
+        ]
+      ],
+      "review": null
+    },
+    {
+      "id": "SAFE03",
+      "text": "A. Hepatic\u2011flexure, right hemicolectomy: Carcinoma.",
+      "facts": [
+        [
+          "A",
+          "bowel",
+          "carcinoma",
+          "present"
+        ]
+      ],
+      "review": null
+    },
+    {
+      "id": "SAFE04",
+      "text": "A. Hepatic\u00a0flexure, right hemicolectomy: Carcinoma.",
+      "facts": [
+        [
+          "A",
+          "bowel",
+          "carcinoma",
+          "present"
+        ]
+      ],
+      "review": null
+    },
+    {
+      "id": "SAFE05",
+      "text": "A. Hepatic-\r\nflexure, right hemicolectomy: Carcinoma.",
+      "facts": [
+        [
+          "A",
+          "bowel",
+          "carcinoma",
+          "present"
+        ]
+      ],
+      "review": null
+    },
+    {
+      "id": "SAFE06",
+      "text": "A. Hepatic flexure, right hemicolectomy: Carcinoma.",
+      "facts": [
+        [
+          "A",
+          "bowel",
+          "carcinoma",
+          "present"
+        ]
+      ],
+      "review": null
+    },
+    {
+      "id": "SAFE07",
+      "text": "A. Liver biopsy: Benign. b. Colon: Adenocarcinoma.",
+      "facts": [
+        [
+          "B",
+          "bowel",
+          "carcinoma",
+          "present"
+        ]
+      ],
+      "review": null
+    },
+    {
+      "id": "SAFE08",
+      "text": "A. Liver biopsy: Benign. b. Unknown site: Adenocarcinoma.",
+      "facts": [],
+      "review": "ambiguous_part"
+    },
+    {
+      "id": "SAFE09",
+      "text": "A. Right hemicolectomy: Margins cannot be assessed for carcinoma.",
+      "facts": [],
+      "review": "uncertain_context"
+    },
+    {
+      "id": "SAFE10",
+      "text": "A. Right hemicolectomy: No margin involvement by invasive carcinoma.",
+      "facts": [
+        [
+          "A",
+          "bowel",
+          "margin_involvement",
+          "absent"
+        ]
+      ],
+      "review": null
+    },
+    {
+      "id": "SAFE11",
+      "text": "A. Right hemicolectomy: No evidence of nodal involvement by carcinoma.",
+      "facts": [
+        [
+          "A",
+          "bowel",
+          "nodal_spread",
+          "absent"
+        ]
+      ],
+      "review": null
+    },
+    {
+      "id": "SAFE12",
+      "text": "A. Colon resection: Lymph nodes positive for carcinoma (0/12).",
+      "facts": [],
+      "review": "uncertain_context"
+    },
+    {
+      "id": "SAFE13",
+      "text": "A. Colon resection: Lymph nodes positive for carcinoma (19/12).",
+      "facts": [],
+      "review": "uncertain_context"
+    },
+    {
+      "id": "SAFE14",
+      "text": "A. Colon resection: Lymph nodes negative for carcinoma (2/12).",
+      "facts": [],
+      "review": "uncertain_context"
+    },
+    {
+      "id": "SAFE15",
+      "text": "A. Colon resection: Lymph nodes positive for carcinoma (0/0).",
+      "facts": [],
+      "review": "uncertain_context"
+    },
+    {
+      "id": "SAFE16",
+      "text": "A. Colon resection: Lymph nodes positive for carcinoma (0 of 12).",
+      "facts": [],
+      "review": "uncertain_context"
+    },
+    {
+      "id": "SAFE17",
+      "text": "A. Colon resection: Lymph nodes positive for carcinoma (?/12).",
+      "facts": [],
+      "review": "uncertain_context"
+    },
+    {
+      "id": "SAFE18",
+      "text": "A. Colon resection: Lymph nodes positive for carcinoma (2/12).",
+      "facts": [
+        [
+          "A",
+          "bowel",
+          "nodal_spread",
+          "present"
+        ]
+      ],
+      "review": null
+    },
+    {
+      "id": "SAFE19",
+      "text": "A. Colon resection: Lymph nodes negative for carcinoma (0/12).",
+      "facts": [
+        [
+          "A",
+          "bowel",
+          "nodal_spread",
+          "absent"
+        ]
+      ],
+      "review": null
+    }
+  ],
+  "privacy": [
+    {
+      "text": "MRN: AX - 91919",
+      "expected": null
+    },
+    {
+      "text": "Accession: AB/ 1234",
+      "expected": null
+    },
+    {
+      "text": "MRN: 1234\n5678",
+      "expected": null
+    },
+    {
+      "text": "MRN: AX \u2010 91919",
+      "expected": null
+    },
+    {
+      "text": "Accession: AB . 1234",
+      "expected": null
+    },
+    {
+      "text": "Patient name = Alice Example",
+      "expected": "Patient name = [PATIENT]"
+    },
+    {
+      "text": "Dr. Alice Marie Example called",
+      "expected": "[PROVIDER] called"
+    },
+    {
+      "text": "MRN: 12345 2025-01-04",
+      "expected": "MRN: [MRN] 2025-01-11"
+    },
+    {
+      "text": "Dr. Sarah J. Mitchell spoke",
+      "expected": "[PROVIDER] spoke"
+    }
+  ]
+}
