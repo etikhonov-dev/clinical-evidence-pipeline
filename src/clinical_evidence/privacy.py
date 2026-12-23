@@ -70,7 +70,7 @@ class Region(Record):
 _DATE = r"(?<!\w)(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{2,4})(?!\w)"
 _STAMP = r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?"
 _LONG_DATE = r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+\d{1,2},?\s+\d{4}\b"
-_ID_FIELD = r"\b(?:\s+(?:number\b|no\b\.?|id\b))?(?:\s*[:#]+\s*|\s+)(?!number\b|no\b|id\b)(\([\w-]+\)|[\w-]+(?:[./][\w-]+)*)"
+_ID_FIELD = r"\b(?:\s+(?:number\b|no\b\.?|id\b))?(?:\s*[:#=]+\s*|\s+)(?!number\b|no\b|id\b)(\([\w-]+\)|[\w-]+(?:[./][\w-]+)*)"
 
 
 def _compact(value):
@@ -84,12 +84,12 @@ def _compact(value):
 _RULES = tuple(
     (category, re.compile(pattern, re.IGNORECASE | re.MULTILINE))
     for category, pattern in (
-        ("PATIENT", r"\bPatient(?:[ \t]+name)?[ \t]*:[ \t]*([^\r\n]+)"),
-        ("FACILITY", r"\bFacility[ \t]*:[ \t]*([^\r\n]+)"),
-        ("ADDRESS", r"\bAddress[ \t]*:[ \t]*([^\r\n]+)"),
+        ("PATIENT", r"\bPatient(?:[ \t]+name)?[ \t]*[:=][ \t]*([^\r\n]+)"),
+        ("FACILITY", r"\bFacility[ \t]*[:=][ \t]*([^\r\n]+)"),
+        ("ADDRESS", r"\bAddress[ \t]*[:=][ \t]*([^\r\n]+)"),
         (
             "PROVIDER",
-            r"\b(Dr\.?[ \t]+[\w'’-]+(?:[ \t]+(?:[a-z](?:\.[ \t]*|[ \t]+))?[\w'’-]+)?)",
+            r"\b(Dr\.?[ \t]+[\w'’-]+(?:[ \t]+(?:[a-z](?:\.[ \t]*|[ \t]+))?[\w'’-]+)?(?:[ \t]+(?!(?:no|not|never|negative|positive|possible|suspected|without)\b)(?-i:[A-Z])[\w'’-]+)?)",
         ),
         (
             "RELATIVE",
@@ -245,12 +245,15 @@ def verify_text(
     inventory = list(candidate)
     scratch = list(candidate)
     identifiers = []
+    providers = []
     for region, span in zip(plan.regions, plan.replacements, strict=True):
         a, b = span.start, span.end
         actual = candidate[a:b]
         if actual == f"[{region.category}]":
             if region.category in {"MRN", "ACCESSION"}:
                 identifiers.append(b)
+            elif region.category == "PROVIDER":
+                providers.append(b)
             inventory[a:b] = " " * (b - a)
             scratch[a:b] = "\0" * (b - a)
         elif region.category == "DATE" and re.fullmatch(r"\d{4}-\d{2}-\d{2}", actual):
@@ -266,7 +269,11 @@ def verify_text(
         if key in folded:
             raise Blocked("residual_identifier")
     residual = "".join(scratch)
-    split_id = re.compile(r"[ \t]+\d")
+    # A placeholder can hide the label while leaving a continuation exposed.
+    split_id = re.compile(r"[\s./‐‑–—-]+\d")
+    possible_surname = re.compile(r"[ \t]+[A-Z][A-Za-z]")
+    if any(possible_surname.match(candidate, end) for end in providers):
+        raise Blocked("residual_identifier")
     if any(split_id.match(residual, end) for end in identifiers):
         raise Blocked("residual_identifier")
     if re.search(
@@ -277,7 +284,7 @@ def verify_text(
     if re.search(
         r"@|https?://|\b(?:LAB|MRN)-\d|(?:\d[ ().-]*){10}"
         r"|\b(?:MRN|Accession|Patient(?:\s+name)?|DOB|Date\s+of\s+birth|Address|Facility)\b"
-        r"(?:\s*(?:number\b|no\b\.?|id\b|#|:))++\s*[^\s\x00]"
+        r"(?:\s*(?:number\b|no\b\.?|id\b|#|:|=))++\s*[^\s\x00]"
         r"|\b(?:DOB|date\s+of\s+birth)\s+(?![:#])[^\s\x00]"
         r"|\bDr\.?\s+\w",
         residual,
