@@ -419,7 +419,7 @@ def _targets(local, derived, blocked, pathology):
         elif finding.polarity:
             axis, value = "polarity", finding.polarity
         else:
-            axis, value = "review", "invalid_count"
+            axis, value = "review", finding.review_reason
         cue = CueMatch(
             "pathology." + finding.entity.name + "." + value,
             finding.cue,

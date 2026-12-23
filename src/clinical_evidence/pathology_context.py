@@ -14,6 +14,7 @@ class Finding:
     cue: Span
     polarity: Literal["positive", "negative", "context"] | None
     possible: bool = False
+    review_reason: str = "invalid_count"
 
 
 _UNITS = (
@@ -103,11 +104,12 @@ _FINDING = re.compile(
     rf"(?P<post_absent>\s*:\s*none|\s+(?:(?:is|are)\s+)?(?:absent|not\s+(?:found|identified|seen|present|detected)))?"
     rf"|(?P<site>{_SITE})(?:\s*:\s*|,?\s+)(?:(?:are|is|were|was)\s+)?"
     rf"(?:(?P<status>{_STATUS}){_SUPPORT}"
+    rf"|(?P<unassessed>cannot\s+be\s+assessed|not\s+assessable){_SUPPORT}"
     rf"|(?P<hedge>suspicious\s+for|cannot\s+exclude)\s+{_CANCER}"
     rf"|(?P<local_no>no)\s+{_CANCER})"
     rf"|(?P<before>negative|positive|clear|uninvolved|involved)\s+(?P<modified>{_SITE}){_SUPPORT}"
     rf"|{_CANCER}\s+(?P<verb>involves)\s+(?:the\s+)?(?P<direct>{_SITE})"
-    rf"|(?:(?P<absent>absent)\s+)?(?P<noun>nodal|margin)\s+involvement"
+    rf"|(?:(?P<absent>absent)\s+)?(?P<noun>nodal|margin)\s+involvement{_SUPPORT}"
     rf")\b",
     re.IGNORECASE,
 )
@@ -143,6 +145,29 @@ def _status(value):
         "negative"
         if value.startswith(("free", "negative", "clear", "not", "uninvolved"))
         else "positive"
+    )
+
+
+# In a suffix the numerator counts involved nodes, even after "negative".
+# A malformed or contradictory qualifier invalidates the entire local finding.
+_SUFFIX = re.compile(r"\s*\(\s*(?P<body>[^()\r\n]*)(?P<closed>\))?")
+_FRACTION = re.compile(rf"({_N})(?:\s*/\s*|\s+of\s+)({_N})", re.IGNORECASE)
+
+
+def _consistent_count(body, polarity, match):
+    fraction = _FRACTION.fullmatch(body.strip())
+    if not fraction:
+        return False
+    n, total = map(_number, fraction.groups())
+    if match["count"]:
+        # A leading negative count describes negative nodes, unlike a suffix.
+        involved = 0 if polarity == "negative" else _number(match["n"])
+        if (n, total) != (involved, _number(match["total"])):
+            return False
+    return (
+        0 <= n <= total
+        and total > 0
+        and (polarity == ("positive" if n else "negative"))
     )
 
 
@@ -188,6 +213,8 @@ def findings(text: str, span: Span, part: Span | None = None):
                 and (not re.fullmatch(_N, total, re.IGNORECASE) or not _number(total))
             ):
                 polarity = None
+        elif match["unassessed"]:
+            cue, polarity = "unassessed", None
         elif match["unsupported"]:
             # No supported numerator and denominator. Withhold the entire expression.
             cue, polarity = "unsupported", None
@@ -220,10 +247,18 @@ def findings(text: str, span: Span, part: Span | None = None):
             cue, polarity = "verb", "positive"
         else:
             cue, polarity = "noun", "context"
+        end = match.end()
+        if not margin and (suffix := _SUFFIX.match(text, end, span.end)):
+            body = suffix["body"]
+            if re.search(r"[/\d?]|\bof\b", body, re.IGNORECASE):
+                if not suffix["closed"] or not _consistent_count(body, polarity, match):
+                    polarity = None
+                end = suffix.end()
         yield Finding(
-            Span(start=match.start(), end=match.end()),
+            Span(start=match.start(), end=end),
             Condition(name="margin_involvement" if margin else "nodal_spread"),
             Span(start=match.start(cue), end=match.end(cue)),
             polarity,
-            possible=bool(match["hedge"]),
+            possible=bool(match["hedge"]) and polarity is not None,
+            review_reason="unassessed" if match["unassessed"] else "invalid_count",
         )

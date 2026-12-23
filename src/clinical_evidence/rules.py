@@ -46,6 +46,17 @@ class Candidate(Record):
     detector: Key
 
 
+# One soft wrap is allowed inside a flexure name. Keep the original offsets.
+_FLEXURE_GAP = (
+    r"(?:[ \t\u00a0]*[-‐‑–—][ \t\u00a0]*(?:\r?\n[ \t]*)?"
+    r"|[ \t\u00a0]*\r?\n[ \t]*|[ \t\u00a0]+)"
+)
+_FLEXURE_SUFFIX = re.compile(rf"{_FLEXURE_GAP}flexure\b", re.IGNORECASE)
+# Unknown punctuation or a paragraph break cannot establish a bowel site,
+# but still precludes treating the adjective alone as a liver site.
+FLEXURE_CONTEXT = re.compile(r"\W+flexure\b", re.IGNORECASE)
+
+
 def dictionary(
     text: str, tokens: tuple[Token, ...], *, ocr: bool
 ) -> Iterator[Candidate]:
@@ -53,6 +64,19 @@ def dictionary(
     i = 0
     while i < len(tokens):
         first = tokens[i]
+        if first.key in {"hepatic", "splenic"} and (
+            suffix := _FLEXURE_SUFFIX.match(text, first.end)
+        ):
+            yield Candidate(
+                span=Span(start=first.start, end=suffix.end()),
+                entity=lexicon.ALIASES[first.key, "flexure"],
+                detector=lexicon.VERSION,
+            )
+            i += 1
+            continue
+        if first.key == "hepatic" and FLEXURE_CONTEXT.match(text, first.end):
+            i += 1
+            continue
         if ocr and i + 2 < len(tokens):
             last = tokens[i + 2]
             gap = text[first.end : last.start]
@@ -74,13 +98,6 @@ def dictionary(
             ):
                 break
             keys.append(token.key)
-            if (
-                keys == ["hepatic"]
-                and j + 1 < len(tokens)
-                and tokens[j + 1].key == "flexure"
-                and re.fullmatch(r"[ \t\u00a0]+", text[token.end : tokens[j + 1].start])
-            ):
-                continue
             if entity := lexicon.ALIASES.get(tuple(keys)):
                 yield Candidate(
                     span=Span(start=first.start, end=token.end),
@@ -171,11 +188,11 @@ def _values(text: str) -> Iterator[Candidate]:
 _LIVER_SITE = (
     r"(?:liver|hepatic)[ \t]+segment[ \t]+(?:VIII|VII|VI|IV|V|III|II|I)"
     r"|(?:right|left)[ \t]+lobe[ \t]+of[ \t]+(?:the[ \t]+)?(?:liver|hepatic)"
-    r"|liver|hepatic(?![ \t]+flexure\b)"
+    rf"|liver|hepatic(?!{FLEXURE_CONTEXT.pattern})"
 )
 _BOWEL_SITE = (
     r"(?:ascending|descending|transverse|right|left|distal|proximal)[ \t]+colon"
-    r"|(?:hepatic|splenic)[ \t]+flexure"
+    rf"|(?:hepatic|splenic){_FLEXURE_GAP}flexure"
     r"|rectosigmoid(?:[ \t]+junction)?"
     r"|sigmoid(?:[ \t]+|[-‐‑])colon|sigmoid|cecum|caecum|ileocecal"
     r"|colon|rectum|colorectal|bowel"
@@ -201,7 +218,7 @@ _SITE = rf"(?:{_LIVER_SITE}|{_BOWEL_SITE}|{_OTHER_SITE})"
 # printed punctuation in the source span, including the opening parenthesis.
 _MARKER = re.compile(
     r"(?m)(?:^[ \t]*|(?P<inline>(?<=[.;])[ \t]+))"
-    r"(?P<label>(?P<wrapped>\()?(?P<part>[A-Z]|\d+|\?)"
+    r"(?P<label>(?P<wrapped>\()?(?P<part>[A-Za-z]|\d+|\?)"
     r"(?(wrapped)\)|(?:[.):]|[ \t]+-[ \t]+|\?[.):]?)))"
     r"[ \t]*(?![\d.])"
 )
@@ -277,6 +294,11 @@ def _headers(text):
 
 def _markers(text):
     for marker in _MARKER.finditer(text):
+        if text[marker.start("label") : marker.start("label") + 4].casefold() in {
+            "e.g.",
+            "i.e.",
+        }:
+            continue
         # Inline list numbers need evidence of a specimen heading.
         if (
             marker["inline"]
@@ -310,16 +332,17 @@ def _specimens(text: str) -> Iterator[Candidate]:
     markers = tuple(_markers(text))
     if markers:
         for marker in markers:
-            if "?" in marker["label"] or not _VALID_PART.fullmatch(marker["part"]):
+            part = marker["part"].upper()
+            if "?" in marker["label"] or not _VALID_PART.fullmatch(part):
                 continue
             start = marker.start("label")
             header = _HEADER.match(text, marker.end())
             if header:
-                yield _from_header(start, header, marker["part"])
+                yield _from_header(start, header, part)
             elif (site := _TISSUE.match(text, marker.end())) and not _INCOMPLETE.match(
                 text, site.end()
             ):
-                yield _from_tissue(start, site, marker["part"])
+                yield _from_tissue(start, site, part)
     else:
         for header in _headers(text):
             yield _from_header(header.start(), header, "unmarked")
@@ -357,7 +380,7 @@ def _specimen_entity(start: int, end: int, site: str, part: str) -> Candidate:
     return Candidate(
         span=Span(start=start, end=end),
         entity=Specimen(part=part, site=site),
-        detector="specimen-v3",
+        detector="specimen-v4",
     )
 
 

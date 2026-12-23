@@ -755,3 +755,12 @@ def test_cannot_reuse_reserved_context_ids(text):
     )
     with pytest.raises(ValueError, match="mention ID"):
         assertion.detect_assertions(text, doc, tampered)
+
+
+def test_unassessed_margin_does_not_claim_a_count_error():
+    text = "A. Colon: Margins cannot be assessed for carcinoma."
+    doc = source(text, "pathology")
+    result = assertion.detect_assertions(text, doc, recognize(text, doc))
+    assert [cue.value for _, cue in result.trace if cue.axis == "review"] == [
+        "unassessed"
+    ]

@@ -7,7 +7,14 @@ from typing import Literal
 
 from .clinical import Entity, Measurement, Temporal
 from .ner import ModelProposal
-from .rules import Candidate, dictionary, partial_word, specialized, tokenize
+from .rules import (
+    FLEXURE_CONTEXT,
+    Candidate,
+    dictionary,
+    partial_word,
+    specialized,
+    tokenize,
+)
 
 DETECTOR = "d4data-v1"
 # Spellings (including two malformed labels) are literal checkpoint metadata.
@@ -104,9 +111,7 @@ def normalize(text: str, proposals: Iterable[ModelProposal]) -> tuple[Decision, 
             return Decision(p, "context")
         if partial_word(text, start) or partial_word(text, end):
             return Decision(p, "partial_token")
-        if text[start:end].casefold() == "hepatic" and re.match(
-            r"[ \t\u00a0]+flexure\b", text[end:], re.IGNORECASE
-        ):
+        if text[start:end].casefold() == "hepatic" and FLEXURE_CONTEXT.match(text, end):
             return Decision(p, "unresolved")
         entity = parsed.get((start, end)) or _lexical(text[start:end])
         if p.label in ("Distance", "Lab_value"):

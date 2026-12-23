@@ -117,3 +117,11 @@ def test_model_can_normalize_hyphenated_multiword_aliases(text, label, kind):
 )
 def test_hyphen_is_no_license_to_infer_a_new_alias(text):
     assert one(text, "Biological_structure").reason == "unresolved"
+
+
+@pytest.mark.parametrize("gap", ["-", "\n", "‑", "-\r\n"])
+def test_partial_flexure_proposal_cannot_invent_liver(gap):
+    assert (
+        one("Hepatic" + gap + "flexure", "Biological_structure", "Hepatic").reason
+        == "unresolved"
+    )
