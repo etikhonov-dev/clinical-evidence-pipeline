@@ -100,3 +100,62 @@ def test_optional_hybrid_template_drift():
     assert report["passed"] is True
     assert report["drifted"]["silent_corruption_count"] == 0
     assert report["monitor"]["drift_detected"] is True
+
+
+@pytest.mark.parametrize("key", ["TD01", "TD05", "TD07", "B04"])
+def test_drift_counts_wrong_result_or_lost_review(monkeypatch, key):
+    from decimal import Decimal
+    from types import SimpleNamespace
+
+    fixture = drift.verify_fixture()
+    case = next(c for c in fixture["baseline"] + fixture["drifted"] if c["id"] == key)
+    if case["surface"] == "pathology":
+        facts = [
+            dict(zip(drift.FIELDS, values, strict=True))
+            for values in case["expected_facts"]
+        ]
+        monkeypatch.setattr(
+            drift,
+            "predict",
+            lambda *a, **kw: (
+                {"facts": facts, "decision": {}},
+                {"graph": {"reviews": []}},
+            ),
+        )
+    else:
+        response = SimpleNamespace(
+            resolved=Decimal(98) if key == "B04" else None, review=None
+        )
+        monkeypatch.setattr(drift, "compare_cea", lambda *a, **kw: response)
+    result = drift.evaluate_case(case)
+    assert not result["passed"]
+    assert result["silent_corruption"]
+
+
+@pytest.mark.parametrize("change", ["drop", "duplicate", "partial_review"])
+def test_drift_detects_loss_and_multiplicity(monkeypatch, change):
+    fixture = drift.verify_fixture()
+    case = (
+        fixture["drifted"][2] if change == "partial_review" else fixture["baseline"][0]
+    )
+    facts = [
+        dict(zip(drift.FIELDS, row, strict=True)) for row in case["expected_facts"]
+    ]
+    if change == "drop":
+        facts.pop()
+    elif change == "duplicate":
+        facts.append(facts[0])
+    reviews = [{"reason": r} for r in case["expected_reviews"][:1]]
+    monkeypatch.setattr(
+        drift,
+        "predict",
+        lambda *a, **kw: ({"facts": facts}, {"graph": {"reviews": reviews}}),
+    )
+    assert drift.evaluate_case(case)["silent_corruption"]
+
+
+def test_unlabeled_telemetry_does_not_claim_zero_errors():
+    batch = {"review_rate": 0.1, "fact_yield_per_pathology": 1.0, "rejection_rate": 0.0}
+    out = drift.monitor_drift(batch, dict(batch, review_rate=0.8))
+    assert out["alerts"] == ["review_rate_spike"]
+    assert out["silent_corruption_count"] is None

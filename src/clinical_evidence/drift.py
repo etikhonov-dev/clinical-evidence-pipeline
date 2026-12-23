@@ -49,11 +49,14 @@ def evaluate_case(case: dict, *, model=None) -> dict:
         expected_facts = sorted(case["expected_facts"])
         actual_reviews = sorted({r["reason"] for r in trace["graph"]["reviews"]})
         expected_reviews = sorted(case["expected_reviews"])
-        unexpected_facts = [f for f in actual_facts if f not in expected_facts]
-        silent_drop = bool(
-            expected_reviews and not actual_reviews and actual_facts != expected_facts
+        # Labeled canaries only. An unrelated review cannot excuse an extra
+        # linked fact or the loss of a required review on a partial extraction.
+        extra = Counter(map(tuple, actual_facts)) - Counter(map(tuple, expected_facts))
+        silent_corruption = bool(
+            extra
+            or set(expected_reviews).difference(actual_reviews)
+            or (not actual_reviews and actual_facts != expected_facts)
         )
-        silent_corruption = bool(unexpected_facts or silent_drop)
         passed = (
             actual_facts == expected_facts
             and actual_reviews == expected_reviews
@@ -86,13 +89,11 @@ def evaluate_case(case: dict, *, model=None) -> dict:
         )
         expected_resolved = case["expected_resolved"]
         expected_review = case["expected_review"]
-        silent_corruption = bool(
-            (expected_resolved is None and actual_resolved is not None)
-            or (
-                expected_review is not None
-                and comparison.review is None
-                and actual_resolved != expected_resolved
-            )
+        silent_corruption = (
+            actual_resolved is not None and actual_resolved != expected_resolved
+        ) or (
+            comparison.review is None
+            and (expected_review is not None or actual_resolved != expected_resolved)
         )
         passed = (
             actual_resolved == expected_resolved
@@ -213,7 +214,9 @@ def monitor_drift(
     rejection_delta = candidate["rejection_rate"] - baseline["rejection_rate"]
     if rejection_delta > max_rejection_rate_delta:
         alerts.append("schema_rejection_spike")
-    if candidate["silent_corruption_count"] > 0:
+    # Unlabeled telemetry has no ground truth for this metric.
+    corruption = candidate.get("silent_corruption_count")
+    if corruption is not None and corruption > 0:
         alerts.append("silent_corruption")
     return {
         "drift_detected": bool(alerts),
@@ -226,7 +229,7 @@ def monitor_drift(
         "review_rate_delta": round(review_delta, 4),
         "fact_yield_ratio": round(yield_ratio, 4),
         "rejection_rate_delta": round(rejection_delta, 4),
-        "silent_corruption_count": candidate["silent_corruption_count"],
+        "silent_corruption_count": corruption,
     }
 
 
