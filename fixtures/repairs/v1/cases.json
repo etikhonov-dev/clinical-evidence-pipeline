@@ -1,0 +1,188 @@
+[
+  {
+    "id": "RPR01",
+    "text": "A. Cecum, ascending colon and terminal ileum, right hemicolectomy: Invasive adenocarcinoma. All margins are free of carcinoma.",
+    "facts": [
+      ["A", "bowel", "carcinoma", "present"],
+      ["A", "bowel", "margin_involvement", "absent"]
+    ],
+    "review": null
+  },
+  {
+    "id": "RPR02",
+    "text": "Terminal ileum, cecum and ascending colon, right hemicolectomy: Invasive adenocarcinoma.",
+    "facts": [
+      ["unmarked", "bowel", "carcinoma", "present"]
+    ],
+    "review": null
+  },
+  {
+    "id": "RPR03",
+    "text": "A. Hepatic flexure, right hemicolectomy: Adenocarcinoma.",
+    "facts": [
+      ["A", "bowel", "carcinoma", "present"]
+    ],
+    "review": null
+  },
+  {
+    "id": "RPR04",
+    "text": "A. Splenic flexure and descending colon, left hemicolectomy: Invasive adenocarcinoma.",
+    "facts": [
+      ["A", "bowel", "carcinoma", "present"]
+    ],
+    "review": null
+  },
+  {
+    "id": "RPR05",
+    "text": "A. Rectosigmoid junction, low anterior resection: Invasive adenocarcinoma.",
+    "facts": [
+      ["A", "bowel", "carcinoma", "present"]
+    ],
+    "review": null
+  },
+  {
+    "id": "RPR06",
+    "text": "A. Right hemicolectomy specimen: Invasive adenocarcinoma.\nB. Right hepatic lobectomy: Metastatic adenocarcinoma.",
+    "facts": [
+      ["A", "bowel", "carcinoma", "present"],
+      ["B", "liver", "carcinoma", "present"]
+    ],
+    "review": null
+  },
+  {
+    "id": "RPR07",
+    "text": "A. Right lobe of liver, partial hepatectomy: Metastatic adenocarcinoma.\nB. Sigmoid colon with attached appendix, sigmoidectomy: Negative for carcinoma.",
+    "facts": [
+      ["A", "liver", "carcinoma", "present"],
+      ["B", "bowel", "carcinoma", "absent"]
+    ],
+    "review": null
+  },
+  {
+    "id": "RPR08",
+    "text": "A. Cecum and ascending colon: Invasive adenocarcinoma.\nB. Liver segment VI, wedge resection: Metastatic adenocarcinoma.",
+    "facts": [
+      ["A", "bowel", "carcinoma", "present"],
+      ["B", "liver", "carcinoma", "present"]
+    ],
+    "review": null
+  },
+  {
+    "id": "RPR09",
+    "text": "A. Sigmoid colon, resection: Invasive adenocarcinoma. Twenty-two pericolic lymph nodes are negative for carcinoma.",
+    "facts": [
+      ["A", "bowel", "carcinoma", "present"],
+      ["A", "bowel", "nodal_spread", "absent"]
+    ],
+    "review": null
+  },
+  {
+    "id": "RPR10",
+    "text": "A. Right hemicolectomy: Invasive adenocarcinoma. Zero of twenty-four regional lymph nodes positive for carcinoma.",
+    "facts": [
+      ["A", "bowel", "carcinoma", "present"],
+      ["A", "bowel", "nodal_spread", "absent"]
+    ],
+    "review": null
+  },
+  {
+    "id": "RPR11",
+    "text": "A. Left hemicolectomy: Two of thirty-one mesenteric lymph nodes are positive for metastatic adenocarcinoma.",
+    "facts": [
+      ["A", "bowel", "nodal_spread", "present"]
+    ],
+    "review": null
+  },
+  {
+    "id": "RPR12",
+    "text": "A. Colon resection: No carcinoma in twenty-eight pericolic lymph nodes.",
+    "facts": [
+      ["A", "bowel", "nodal_spread", "absent"]
+    ],
+    "review": null
+  },
+  {
+    "id": "RPR13",
+    "text": "A. Sigmoidectomy: Thirty-five pericolic lymph nodes, negative for metastasis.",
+    "facts": [
+      ["A", "bowel", "nodal_spread", "absent"]
+    ],
+    "review": null
+  },
+  {
+    "id": "RPR14",
+    "text": "A. Low anterior resection: Invasive adenocarcinoma. Resection margins are free of tumor.",
+    "facts": [
+      ["A", "bowel", "carcinoma", "present"],
+      ["A", "bowel", "margin_involvement", "absent"]
+    ],
+    "review": null
+  },
+  {
+    "id": "RPR15",
+    "text": "A. Right hemicolectomy: Margins negative for malignancy. No malignancy in twenty-six ileocolic lymph nodes.",
+    "facts": [
+      ["A", "bowel", "margin_involvement", "absent"],
+      ["A", "bowel", "nodal_spread", "absent"]
+    ],
+    "review": null
+  },
+  {
+    "id": "RPR16",
+    "text": "A. Colon resection: Twenty-four lymph nodes examined, negative for tumor.",
+    "facts": [
+      ["A", "bowel", "nodal_spread", "absent"]
+    ],
+    "review": null
+  },
+  {
+    "id": "RPR17",
+    "text": "A. Cecum and liver, combined resection: Metastatic adenocarcinoma.",
+    "facts": [],
+    "review": "ambiguous_part"
+  },
+  {
+    "id": "RPR18",
+    "text": "A. Terminal ileum and appendix, resection: Adenocarcinoma.",
+    "facts": [],
+    "review": "ambiguous_part"
+  },
+  {
+    "id": "RPR19",
+    "text": "A. Gallbladder, cholecystectomy: Adenocarcinoma.",
+    "facts": [],
+    "review": "ambiguous_part"
+  },
+  {
+    "id": "RPR20",
+    "text": "A. Right lobectomy: Metastatic adenocarcinoma.",
+    "facts": [],
+    "review": "ambiguous_part"
+  },
+  {
+    "id": "RPR21",
+    "text": "A. Liver, right hemicolectomy: Adenocarcinoma.",
+    "facts": [],
+    "review": "ambiguous_part"
+  },
+  {
+    "id": "RPR22",
+    "text": "A. Cecum or ascending colon, hemicolectomy: Adenocarcinoma.",
+    "facts": [],
+    "review": "ambiguous_part"
+  },
+  {
+    "id": "RPR23",
+    "text": "A. Right hemicolectomy: Invasive adenocarcinoma. Over twenty-two pericolic lymph nodes are negative for carcinoma.",
+    "facts": [
+      ["A", "bowel", "carcinoma", "present"]
+    ],
+    "review": "uncertain_context"
+  },
+  {
+    "id": "RPR24",
+    "text": "A. Colon resection: Twenty-four of twenty-one pericolic lymph nodes are positive for carcinoma.",
+    "facts": [],
+    "review": "uncertain_context"
+  }
+]

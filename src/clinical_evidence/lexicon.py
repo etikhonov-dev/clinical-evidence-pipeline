@@ -9,7 +9,17 @@ ENTRIES = (
     (Condition(name="adenocarcinoma"), ("adenocarcinoma", "adenocarcinomas")),
     (Condition(name="carcinoma"), ("carcinoma", "carcinomas")),
     (Anatomy(site="liver"), ("liver", "hepatic")),
-    (Anatomy(site="colon"), ("colon", "colonic")),
+    (
+        Anatomy(site="colon"),
+        (
+            "colon",
+            "colonic",
+            "cecum",
+            "caecum",
+            "hepatic flexure",
+            "splenic flexure",
+        ),
+    ),
     (Anatomy(site="sigmoid_colon"), ("sigmoid colon", "sigmoid")),
     (Anatomy(site="rectum"), ("rectum", "rectal")),
     (Anatomy(site="colorectal"), ("colorectal",)),

@@ -74,6 +74,13 @@ def dictionary(
             ):
                 break
             keys.append(token.key)
+            if (
+                keys == ["hepatic"]
+                and j + 1 < len(tokens)
+                and tokens[j + 1].key == "flexure"
+                and re.fullmatch(r"[ \t\u00a0]+", text[token.end : tokens[j + 1].start])
+            ):
+                continue
             if entity := lexicon.ALIASES.get(tuple(keys)):
                 yield Candidate(
                     span=Span(start=first.start, end=token.end),
@@ -161,12 +168,35 @@ def _values(text: str) -> Iterator[Candidate]:
         )
 
 
-_SITE = (
+_LIVER_SITE = (
     r"(?:liver|hepatic)[ \t]+segment[ \t]+(?:VIII|VII|VI|IV|V|III|II|I)"
-    r"|(?:ascending|descending|transverse|right|left)[ \t]+colon|rectosigmoid"
-    r"|sigmoid(?:[ \t]+|[-‐‑])colon|sigmoid|colon|rectum|colorectal|bowel|liver|hepatic"
-    r"|lymph(?:[ \t]+|[-‐‑])nodes?|nodes?|margins?"
+    r"|(?:right|left)[ \t]+lobe[ \t]+of[ \t]+(?:the[ \t]+)?(?:liver|hepatic)"
+    r"|liver|hepatic(?![ \t]+flexure\b)"
 )
+_BOWEL_SITE = (
+    r"(?:ascending|descending|transverse|right|left|distal|proximal)[ \t]+colon"
+    r"|(?:hepatic|splenic)[ \t]+flexure"
+    r"|rectosigmoid(?:[ \t]+junction)?"
+    r"|sigmoid(?:[ \t]+|[-‐‑])colon|sigmoid|cecum|caecum|ileocecal"
+    r"|colon|rectum|colorectal|bowel"
+)
+# Benign colorectal surgical attachments never establish a bowel specimen alone;
+# they are permitted only when coordinated with an explicit bowel subsite.
+_BOWEL_ATTACH = (
+    r"(?:terminal[ \t]+|distal[ \t]+)?ileum|appendix|mesentery|mesocolon"
+    r"|pericolic[ \t]+fat|omentum"
+)
+_BOWEL_ITEM = rf"(?:{_BOWEL_SITE}|{_BOWEL_ATTACH})"
+_BOWEL_JOIN = (
+    r"(?:,[ \t]+(?:and[ \t]+)?|[ \t]+and[ \t]+|[ \t]+with[ \t]+(?:attached[ \t]+)?)"
+)
+_BOWEL_GROUP = (
+    rf"(?:(?:{_BOWEL_ATTACH}){_BOWEL_JOIN}){{0,3}}"
+    rf"(?:{_BOWEL_SITE})"
+    rf"(?:{_BOWEL_JOIN}{_BOWEL_ITEM}){{0,4}}"
+)
+_OTHER_SITE = r"lymph(?:[ \t]+|[-‐‑])nodes?|nodes?|margins?"
+_SITE = rf"(?:{_LIVER_SITE}|{_BOWEL_SITE}|{_OTHER_SITE})"
 # Use the same boundary grammar for both ownership and mention detection. Keep the
 # printed punctuation in the source span, including the opening parenthesis.
 _MARKER = re.compile(
@@ -176,23 +206,64 @@ _MARKER = re.compile(
     r"[ \t]*(?![\d.])"
 )
 _VALID_PART = re.compile(r"[A-Z]|[1-9]|1[0-9]|2[0-6]")
-_TISSUE = re.compile(rf"({_SITE})\b", re.IGNORECASE)
-_PROC = r"(?:(?:core|wedge)[ \t]+)?(?:biopsy|resection)"
-_PROCEDURE_LEAD = re.compile(rf"(?:{_PROC}|\w+[ \t]+{_PROC})\b", re.IGNORECASE)
+_TISSUE = re.compile(
+    rf"(?:(?P<bowel>{_BOWEL_GROUP})|(?P<liver>{_LIVER_SITE})|(?P<other>{_OTHER_SITE}))\b",
+    re.IGNORECASE,
+)
+_COMMON_PROC = (
+    r"(?:(?:core(?:[ \t]+needle)?|needle|wedge|excisional)[ \t]+)?"
+    r"(?:biopsy|resection|excision)"
+)
+_BOWEL_MOD = (
+    r"(?:(?:extended[ \t]+)?(?:right|left)|subtotal|total|transverse|partial|segmental)"
+)
+_STANDALONE_BOWEL_PROC = (
+    rf"(?:(?:{_BOWEL_MOD}[ \t]+)?(?:hemi)?colectomy"
+    r"|(?:(?:ultra)?low[ \t]+)?anterior[ \t]+resection"
+    r"|abdominoperineal[ \t]+resection"
+    r"|(?:total[ \t]+)?proctocolectomy|proctectomy|sigmoidectomy|ileocolectomy)"
+)
+_BOWEL_PROC = rf"(?:{_STANDALONE_BOWEL_PROC}|polypectomy|(?:transanal[ \t]+|local[ \t]+)?excision)"
+_LIVER_MOD = r"(?:(?:extended[ \t]+)?(?:right|left)|partial|central)"
+_STANDALONE_LIVER_PROC = (
+    rf"(?:(?:{_LIVER_MOD}[ \t]+)?(?:hepatic[ \t]+)?hepatectomy"
+    rf"|(?:{_LIVER_MOD}[ \t]+)?hepatic[ \t]+(?:lobectomy|segmentectomy|"
+    r"bisegmentectomy|trisegmentectomy|sectionectomy|wedge[ \t]+resection))"
+)
+_LIVER_PROC = (
+    rf"(?:{_STANDALONE_LIVER_PROC}"
+    rf"|(?:{_LIVER_MOD}[ \t]+)?(?:hepatic[ \t]+)?(?:lobectomy|segmentectomy|"
+    r"bisegmentectomy|trisegmentectomy|sectionectomy|metastasectomy)"
+    r"|wedge[ \t]+resection)"
+)
+_BOWEL_WITH_SITE_PROC = rf"(?:{_BOWEL_PROC}|{_COMMON_PROC})"
+_LIVER_WITH_SITE_PROC = rf"(?:{_LIVER_PROC}|{_COMMON_PROC})"
+_ANY_PROC = rf"(?:{_BOWEL_PROC}|{_LIVER_PROC}|{_COMMON_PROC})"
+_PROCEDURE_LEAD = re.compile(
+    rf"(?:{_ANY_PROC}|\w+[ \t]+{_COMMON_PROC})\b", re.IGNORECASE
+)
 # Permit one wrapped line between tissue and procedure, never a paragraph.
 _GAP = r"(?:[ \t]+|[ \t]*\r?\n[ \t]*)"
+_SPECIMEN_SUFFIX = r"(?:[ \t]+specimen)?"
 _HEADER = re.compile(
     rf"(?:the[ \t]+)?(?:"
-    rf"(?P<first>{_SITE}),?{_GAP}{_PROC}"
-    rf"|{_PROC}[ \t]+of[ \t]+(?:the[ \t]+)?(?P<last>{_SITE}))"
+    rf"(?P<bowel_first>{_BOWEL_GROUP}),?{_GAP}{_BOWEL_WITH_SITE_PROC}"
+    rf"|{_BOWEL_WITH_SITE_PROC}[ \t]+of[ \t]+(?:the[ \t]+)?(?P<bowel_last>{_BOWEL_GROUP})"
+    rf"|(?P<liver_first>{_LIVER_SITE}),?{_GAP}{_LIVER_WITH_SITE_PROC}"
+    rf"|{_LIVER_WITH_SITE_PROC}[ \t]+of[ \t]+(?:the[ \t]+)?(?P<liver_last>{_LIVER_SITE})"
+    rf"|(?P<other_first>{_OTHER_SITE}),?{_GAP}{_COMMON_PROC}"
+    rf"|{_COMMON_PROC}[ \t]+of[ \t]+(?:the[ \t]+)?(?P<other_last>{_OTHER_SITE})"
+    rf"|(?P<bowel_proc>{_STANDALONE_BOWEL_PROC})"
+    rf"|(?P<liver_proc>{_STANDALONE_LIVER_PROC})"
+    rf"){_SPECIMEN_SUFFIX}"
     r"\b(?=[ \t]*(?:[:.;]|\r?$|(?:shows|demonstrates|reveals)\b"
     r"|(?:negative|positive|suspicious)[ \t]+for\b))",
     re.IGNORECASE | re.MULTILINE,
 )
 # A marked part can stand on its own. Do not recover a truncated prefix
-# of a multi-site header or a rejected procedure phrase.
+# of a multi-site header or a rejected/mismatched procedure phrase.
 _INCOMPLETE = re.compile(
-    rf"[ \t]*(?:,[ \t]*)?(?:and\b|or\b|[/&]|{_PROC}\b"
+    rf"[ \t]*(?:,[ \t]*)?(?:and\b|or\b|[/&]|{_ANY_PROC}\b|\w+ectomy\b"
     rf"|(?:{_SITE})\b(?![ \t]+(?:clear|negative|positive|involved|uninvolved)\b))",
     re.IGNORECASE,
 )
@@ -211,7 +282,8 @@ def _markers(text):
             marker["inline"]
             and marker["part"].isdigit()
             and not (
-                _TISSUE.match(text, marker.end())
+                _HEADER.match(text, marker.end())
+                or _TISSUE.match(text, marker.end())
                 or _PROCEDURE_LEAD.match(text, marker.end())
             )
         ):
@@ -247,31 +319,45 @@ def _specimens(text: str) -> Iterator[Candidate]:
             elif (site := _TISSUE.match(text, marker.end())) and not _INCOMPLETE.match(
                 text, site.end()
             ):
-                yield _specimen(start, site.end(), site[1], marker["part"])
+                yield _from_tissue(start, site, marker["part"])
     else:
         for header in _headers(text):
             yield _from_header(header.start(), header, "unmarked")
 
 
-def _from_header(start, header, part):
-    group = "first" if header["first"] else "last"
-    return _specimen(start, header.end(group), header[group], part)
-
-
-def _specimen(start: int, end: int, tissue: str, part: str) -> Candidate:
-    tissue = tissue.casefold()
-    if tissue.startswith(("liver", "hepatic")):
-        site = "liver"
-    elif "node" in tissue:
-        site = "node"
-    elif "margin" in tissue:
-        site = "margin"
-    else:
+def _from_tissue(start: int, tissue: re.Match[str], part: str) -> Candidate:
+    if tissue["bowel"]:
         site = "bowel"
+    elif tissue["liver"]:
+        site = "liver"
+    else:
+        raw = tissue["other"].casefold()
+        site = "node" if "node" in raw else "margin"
+    return _specimen_entity(start, tissue.end(), site, part)
+
+
+def _from_header(start: int, header: re.Match[str], part: str) -> Candidate:
+    for group, fixed_site in (
+        ("bowel_first", "bowel"),
+        ("bowel_last", "bowel"),
+        ("bowel_proc", "bowel"),
+        ("liver_first", "liver"),
+        ("liver_last", "liver"),
+        ("liver_proc", "liver"),
+    ):
+        if header[group]:
+            return _specimen_entity(start, header.end(group), fixed_site, part)
+    group = "other_first" if header["other_first"] else "other_last"
+    raw = header[group].casefold()
+    site = "node" if "node" in raw else "margin"
+    return _specimen_entity(start, header.end(group), site, part)
+
+
+def _specimen_entity(start: int, end: int, site: str, part: str) -> Candidate:
     return Candidate(
         span=Span(start=start, end=end),
         entity=Specimen(part=part, site=site),
-        detector="specimen-v2",
+        detector="specimen-v3",
     )
 
 
@@ -439,7 +525,7 @@ def resolve(text: str, candidates: Iterable[Candidate]) -> Recognition:
                     and _compatible(outer.entity, inner.entity)
                 )
                 or (
-                    "specimen-v2" in outer.detectors
+                    any(d.startswith("specimen-") for d in outer.detectors)
                     and isinstance(inner.entity, Procedure)
                     and inner.entity.name in {"biopsy", "resection"}
                     and text[inner.span.start : inner.span.end].casefold()

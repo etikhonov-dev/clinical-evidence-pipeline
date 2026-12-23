@@ -16,7 +16,7 @@ class Finding:
     possible: bool = False
 
 
-_NUMBERS = [
+_UNITS = (
     "zero",
     "one",
     "two",
@@ -37,28 +37,52 @@ _NUMBERS = [
     "seventeen",
     "eighteen",
     "nineteen",
-    "twenty",
-]
-_N = r"(?:[0-9]{1,3}|none|" + "|".join(_NUMBERS) + ")"
-_CANCER = r"(?:(?:metastatic|invasive)\s+)?(?:adeno)?carcinoma"
+)
+_TENS = {
+    "twenty": 20,
+    "thirty": 30,
+    "forty": 40,
+    "fifty": 50,
+    "sixty": 60,
+    "seventy": 70,
+    "eighty": 80,
+    "ninety": 90,
+}
+_ONES = {word: i for i, word in enumerate(_UNITS[1:10], start=1)}
+_TENS_PATTERN = "(?:" + "|".join(_TENS) + ")"
+_ONES_PATTERN = "(?:" + "|".join(_ONES) + ")"
+_SPELLED = (
+    rf"(?:{_TENS_PATTERN}(?:(?:[ \t]+|[-‐‑]){_ONES_PATTERN})?"
+    rf"|{'|'.join(_UNITS)})"
+)
+_N = rf"(?:[0-9]{{1,3}}|none|{_SPELLED})"
+_CANCER = (
+    r"(?:(?:metastatic|invasive|residual)\s+)?"
+    r"(?:(?:adeno)?carcinoma|malignancy|tumou?r)"
+)
 _SITE = r"margins?|(?:lymph\s+)?nodes?"
 _STATUS = (
     r"not\s+free\s+of|not\s+positive(?:\s+for)?|free\s+of|negative\s+for|positive\s+for"
     r"|not\s+involved|clear|uninvolved|involved|positive|negative"
 )
 _METASTASIS = r"metastas(?:is|es)"
+_NODE_MOD = (
+    r"(?:regional|pericolic|paracolic|paracolonic|mesenteric|mesocolic|"
+    r"perirectal|pararectal|ileocolic|epicolic)"
+)
+_NODE_STATE = r"(?:identified|examined|retrieved|sampled|harvested|evaluated|dissected)"
+_NODES = rf"(?:{_NODE_MOD}\s+)?(?:lymph\s+)?nodes?"
+_NODE_LIST = (
+    rf"(?:(?:{_NODE_MOD}|{_NODE_STATE})\s+)*(?:lymph\s+)?nodes?,?\s+"
+    rf"(?:(?:{_NODE_STATE}),?\s+)?"
+)
 _NODAL = (
     rf"(?:nodal|lymph(?:\s+|[-‐‑])node)\s+{_METASTASIS}"
     rf"|(?:{_METASTASIS}|metastatic\s+(?:adeno)?carcinoma)\s+(?:in|to)\s+"
     rf"(?:the\s+)?(?P<reverse_count>{_N}(?:(?:\s+of\s+|\s*/\s*){_N})?\s+)?"
-    r"(?:regional\s+)?(?:lymph\s+)?nodes?"
+    rf"{_NODES}"
 )
 _SUPPORT = rf"(?:\s+(?:(?:by|for|of|with)\s+)?(?:{_CANCER}|{_METASTASIS}))?"
-_NODES = r"(?:regional\s+)?(?:lymph\s+)?nodes?"
-_NODE_LIST = (
-    r"(?:(?:regional|identified|examined|retrieved|sampled)\s+)*(?:lymph\s+)?nodes?,?\s+"
-    r"(?:(?:identified|examined|retrieved|sampled)\s+)?"
-)
 _SHOW = r"(?:shows?|contains?|demonstrates?)\s+"
 # Consume the entire expression before interpreting it, including invalid counts.
 _FINDING = re.compile(
@@ -71,7 +95,8 @@ _FINDING = re.compile(
     rf"|{_SHOW}(?P<unclear>no\s+|possible\s+)?(?:evidence\s+of\s+)?{_CANCER})"
     rf"|(?P<reverse_no>no)\s+{_CANCER}\s+in\s+(?:the\s+)?"
     rf"(?:(?P<examined>{_N}(?:(?:\s+of\s+|\s*/\s*){_N})?)\s+)?{_NODES}"
-    rf"|(?P<sample>{_N})\s+{_NODES},?\s+all\s+(?P<all_status>negative|positive){_SUPPORT}"
+    rf"|(?P<sample>{_N})\s+{_NODE_LIST}(?:(?:are|is|were|was)\s+)?"
+    rf"(?:all\s+)?(?P<all_status>{_STATUS}){_SUPPORT}"
     rf"|(?P<unsupported>{_NODES}\s+{_SHOW}(?:no\s+)?{_CANCER})"
     rf"|(?P<none>no(?:\s+evidence\s+of)?)\s+(?P<negated>{_SITE})\s+(?:(?:are|is)\s+)?(?:involved|positive){_SUPPORT}"
     rf"|(?:(?P<pre_absent>absent|negative)\s+)?(?P<nodal>{_NODAL})"
@@ -86,18 +111,28 @@ _FINDING = re.compile(
     rf")\b",
     re.IGNORECASE,
 )
-# A missed count must never fall back to the nested unqualified status.
+# A missed or approximate count must never fall back to the nested unqualified status.
 _QUANTIFIED = re.compile(
     rf"\b(?:\d+|{_N}|no|few|some|several|both|either|neither|all|any|many|"
-    r"twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|\w+\s+of\s+(?:the\s+)?\d+)\b",
+    r"over|more\s+than|at\s+least|approximately|about|nearly|around|"
+    r"less\s+than|fewer\s+than|up\s+to|hundred|thousand|"
+    r"\w+\s+of\s+(?:the\s+)?\d+)\b",
     re.IGNORECASE,
 )
 
 
-def _number(key):
+def _number(key: str) -> int:
+    key = key.casefold()
     if key.isdigit():
         return int(key)
-    return 0 if key.casefold() == "none" else _NUMBERS.index(key.casefold())
+    if key == "none":
+        return 0
+    if key in _UNITS:
+        return _UNITS.index(key)
+    parts = re.split(r"[ \t]+|[-‐‑]", key)
+    if len(parts) == 1:
+        return _TENS[parts[0]]
+    return _TENS[parts[0]] + _ONES[parts[1]]
 
 
 def _status(value):

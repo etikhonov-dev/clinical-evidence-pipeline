@@ -104,6 +104,10 @@ def normalize(text: str, proposals: Iterable[ModelProposal]) -> tuple[Decision, 
             return Decision(p, "context")
         if partial_word(text, start) or partial_word(text, end):
             return Decision(p, "partial_token")
+        if text[start:end].casefold() == "hepatic" and re.match(
+            r"[ \t\u00a0]+flexure\b", text[end:], re.IGNORECASE
+        ):
+            return Decision(p, "unresolved")
         entity = parsed.get((start, end)) or _lexical(text[start:end])
         if p.label in ("Distance", "Lab_value"):
             units = ("mm", "cm") if p.label == "Distance" else ("ng/mL",)
