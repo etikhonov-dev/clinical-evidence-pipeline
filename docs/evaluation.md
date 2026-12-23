@@ -1,6 +1,9 @@
 # Which errors would change a clinical decision?
 
-Start with [the synthetic scorecard](../examples/evaluation-v1.json). Both
+The [Day 5 synthetic scorecard](../examples/evaluation-day5.json) reproduces
+the [original results](../examples/evaluation-v1.json) with only the package
+fingerprint changed. The [Day 5 safety regressions](../fixtures/safety/v1/protocol.md)
+are separate from both scorecards. Both
 clinical extractors tied on all 13 linked facts. The comparison provides no
 evidence of an accuracy gain from adding NER on these visible examples. A
 separate test of PHI detection shows why the *type* of match matters.
@@ -41,7 +44,7 @@ cat runs/paired/scores.json
 ```
 
 The runner records scope, code fingerprint, model revisions and scoring pin.
-The [saved example](../examples/evaluation-v1.json) records the source snapshot
+The [saved example](../examples/evaluation-day5.json) records the source snapshot
 used here. Later source changes will change the fingerprint. An unsuccessful
 suite returns a nonzero exit. If a legacy suite aborts, its failure class replaces
 the count because partial results are unavailable.
@@ -217,8 +220,10 @@ HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false TEST_NER_DIR=.local/ner TEST_OCR=1
 After locking the frozen reference, pinned PDFs, package source, NER checkpoint
 and offline OCR binaries (`evaluation_demo lock`, no OCR), we ran the one-shot
 primary evaluation (`evaluation_demo holdout --confirm-primary`). Both variants
-abstained on every scorable fact across all three held-out reports, yielding
-zero linked predictions, zero false positives and zero discrepancy flags.
+returned zero linked predictions, zero false positives and zero discrepancy
+flags. Every report triggered at least one review. The scorer assigns each
+miss the context of its report, so the review column cannot tell us which
+missed facts were individually detected or referred.
 
 | Held-out split | Scorable gold | TP | FP | FN | Precision | Recall | F1 | Failed pages | Miss context | Reviews |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
@@ -252,8 +257,8 @@ and remain stored privately alongside the preserved primary run:
   specimen headers used coordinated multi-subsite headings, procedure words
   outside `biopsy|resection`, attached-organ modifiers and a non-colorectal
   site. Zero `SPECIMEN` mentions were recognized across all six regions, so
-  every pre-link finding safely routed to `ambiguous_part` with zero false
-  definite calls.
+  pre-link findings lacked an accepted owner. The pipeline recorded
+  `ambiguous_part` reviews and emitted no linked diagnoses.
 * **Assertion (2/10 misses).** Spelled-out lymph-node counts above twenty fell
   outside the 0–20 parser and triggered the quantified-prefix review gate
   (`uncertain_context`).
@@ -271,8 +276,8 @@ and remain stored privately alongside the preserved primary run:
 
 The original frozen reference, private run lock and primary `0/10` scores are
 preserved unchanged without re-running the held-out split. These three
-single-reviewer reports demonstrate safe abstention under header and grammar
-drift and cannot establish population accuracy, whole-report extraction
+single-reviewer reports expose missed extraction under header and grammar
+drift. They cannot establish population accuracy, whole-report extraction
 performance, de-identification safety or registry accuracy. For cold/warm
 benchmarks against the 6 GiB memory target, synthetic template-drift triggers
 and capacity and review cost modeling, see [operations](operations.md).
