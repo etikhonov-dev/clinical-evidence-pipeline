@@ -20,7 +20,7 @@ uv run --no-sync python -m clinical_evidence.publication_demo --out runs/publica
 
 ## What should extraction get right?
 
-Inspect the [12 invented inputs](fixtures/challenges/v1/inputs.json) and [expected answers](fixtures/challenges/v1/answers.json). The [scoring protocol](fixtures/challenges/v1/protocol.md) explains why a planned infusion yields zero administrations and why two cases require explicit review. Both rules and hybrid recovered all 13 linked facts and made all 12 decisions on these visible examples. [Reproduce the comparison](docs/evaluation.md) or inspect the [synthetic scorecard](examples/evaluation-v1.json). These results describe regression coverage only. On one scanned development report, both variants withheld both findings because specimen ownership was unresolved. [Trace the two misses](docs/evaluation.md#dev-error-analysis).
+Inspect the [12 invented inputs](fixtures/challenges/v1/inputs.json) and [expected answers](fixtures/challenges/v1/answers.json). The [scoring protocol](fixtures/challenges/v1/protocol.md) explains why a planned infusion yields zero administrations and why two cases require explicit review. Both rules and hybrid recovered all 13 linked facts and made all 12 decisions on these visible examples. [Reproduce the comparison](docs/evaluation.md) or inspect the [synthetic scorecard](examples/evaluation-v1.json). These results describe regression coverage only. On one scanned development report (0/2) and three locked held-out reports (0/10, 0 false positives), both variants abstained to review because real specimen headers went unrecognized. [Trace the DEV misses and held-out primary results](docs/evaluation.md#held-out-primary-evaluation-h1h3).
 
 Follow [one note through the typed evidence model](docs/clinical.md) to see how a suspected finding can have two reported sizes and why a treatment plan supplies no proof of administration. The graph is hand-built. [Run the rules baseline](docs/rules.md) on the same passage to recover its seven mentions and inspect the overlap policy. [Inspect the optional local NER comparison](docs/ner.md) to see how four model proposals agree with the baseline and why a high-scoring fragment of “metastasis” is withheld. [Trace the four assertions](docs/assertions.md) to see why uncertainty affects the diagnosis while the two sizes retain different times. [Build the five links](docs/relations.md) and see when specimen or measurement ownership goes to review.
 
@@ -60,7 +60,7 @@ cat runs/first/manifest.json
 
 ## Pathology reference labels
 
-The [local worksheet and annotation protocol](docs/annotation.md) guide a single reviewer through one development report and three held-out reports. The worksheet renders page images without OCR. Reference labels stay private. Held-out extraction has not been scored.
+The [local worksheet and annotation protocol](docs/annotation.md) guide a single reviewer through one development report and three held-out reports. The worksheet renders page images without OCR. Reference labels and traces stay private. The locked primary run on H1–H3 yielded 0/10 linked facts and 0 false positives for both variants, with all misses routed to review; see [the reviewed aggregates and error attribution](docs/evaluation.md#held-out-primary-evaluation-h1h3).
 
 ## Walk through the code
 

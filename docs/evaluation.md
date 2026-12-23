@@ -211,3 +211,66 @@ development here and keep the primary run separate.
 HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false TEST_NER_DIR=.local/ner TEST_OCR=1 \
   .venv/bin/python -m pytest -q tests/test_development.py
 ```
+
+## Held-out primary evaluation (H1–H3)
+
+After locking the frozen reference, pinned PDFs, package source, NER checkpoint
+and offline OCR binaries (`evaluation_demo lock`, no OCR), we ran the one-shot
+primary evaluation (`evaluation_demo holdout --confirm-primary`). Both variants
+abstained on every scorable fact across all three held-out reports, yielding
+zero linked predictions, zero false positives and zero discrepancy flags.
+
+| Held-out split | Scorable gold | TP | FP | FN | Precision | Recall | F1 | Failed pages | Miss context | Reviews |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| H1 (3 regions) | 4 | 0 | 0 | 4 | `null` | 0.0 | 0.0 | 0 | 4 review | 5 `ambiguous_link`, 3 `ambiguous_part`, 1 `uncertain_context` |
+| H2 (1 region) | 3 | 0 | 0 | 3 | `null` | 0.0 | 0.0 | 0 | 3 review | 2 `ambiguous_part` |
+| H3 (2 regions) | 3 | 0 | 0 | 3 | `null` | 0.0 | 0.0 | 0 | 3 review | 20 `ambiguous_link`, 5 `ambiguous_part`, 3 `uncertain_context` |
+| **Pooled (H1–H3)** | **10** | **0** | **0** | **10** | **`null`** | **0.0** | **0.0** | **0** | **10 review** | **25 `ambiguous_link`, 10 `ambiguous_part`, 4 `uncertain_context`** |
+
+All counts above are identical for `rules` and `hybrid` (`paired`: `both=0`,
+`rules_only=0`, `hybrid_only=0`, `neither=10`, `fp_both=0`, `fp_rules_only=0`,
+`fp_hybrid_only=0`). No reports were excluded (`excluded_reports: {}`), no
+`reviewer_unclear` keys were excluded (`excluded_keys: 0`), `exact_reports` is
+0/3 and `reviewed_reports` is 3/3. The local NER checkpoint corroborated 39
+existing dictionary or scalar mentions across H1 and H3 (14 in H1, 0 in H2, 25
+in H3) without changing any mention boundary, assertion, specimen link or
+review.
+
+| Post-hoc diagnostic on H1–H3 (per variant) | H1 | H2 | H3 | Pooled |
+|---|---:|---:|---:|---:|
+| Exact finding and assertion pairs before ownership | 2/4 | 1/3 | 1/3 | 4/10 |
+| Supported parent specimens recognized | 0 | 0 | 0 | 0 |
+| Exact linked facts | 0/4 | 0/3 | 0/3 | 0/10 |
+
+**Post-scoring error attribution.** All six regions rendered without page
+failure with Poppler `stream_length` warnings (`ocr_warning: false`). Private
+comparison of the diagnosis pages against the original pixels confirmed zero
+clinical OCR errors caused any of the 10 misses. Causes overlap across misses
+and remain stored privately alongside the preserved primary run:
+
+* **Specimen linkage (10/10 misses; sole extractor blocker on 4/10).** Real
+  specimen headers used coordinated multi-subsite headings, procedure words
+  outside `biopsy|resection`, attached-organ modifiers and a non-colorectal
+  site. Zero `SPECIMEN` mentions were recognized across all six regions, so
+  every pre-link finding safely routed to `ambiguous_part` with zero false
+  definite calls.
+* **Assertion (2/10 misses).** Spelled-out lymph-node counts above twenty fell
+  outside the 0–20 parser and triggered the quantified-prefix review gate
+  (`uncertain_context`).
+* **Unsupported language (3/10 misses).** Margin and nodal wording using
+  unlisted cancer synonyms, intervening procedure phrases or a benign
+  non-colorectal diagnosis without explicit carcinoma negation produced no
+  target.
+* **Ambiguous reference and region scope (4/10 tuples; 25 measurement reviews).**
+  Visual review against the protocol found four frozen reference entries that
+  diverged from the source image or coding rules (including one inverted nodal
+  polarity and specimen assignment, one unmarked part on a lettered specimen,
+  one implicit benign negation and one resection margin coded as a standalone
+  margin specimen) and non-diagnosis sections included in two reports' regions
+  that drove the 25 `ambiguous_link` reviews on gross or synoptic measurements.
+
+The original frozen reference and primary `0/10` scores are preserved unchanged.
+No extractor or scorer changes were made after inspecting H1–H3. These three
+single-reviewer reports demonstrate safe abstention under header and grammar
+drift and cannot establish population accuracy, whole-report extraction
+performance, de-identification safety or registry accuracy.
