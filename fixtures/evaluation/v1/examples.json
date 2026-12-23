@@ -1,0 +1,42 @@
+{
+  "legend": {
+    "a": ["A", "bowel", "carcinoma", "present"],
+    "b": ["B", "bowel", "carcinoma", "absent"],
+    "c": ["A", "bowel", "carcinoma", "absent"],
+    "d": ["B", "bowel", "carcinoma", "present"],
+    "u": ["A", "bowel", "carcinoma", "reviewer_unclear"],
+    "q": ["A", "bowel", "carcinoma", "uncertain"],
+    "i": ["A", "bowel", "carcinoma", "insufficient"]
+  },
+  "pathology_columns": ["scenario","status","gold","predicted","failed_pages","reviews","tp","fp","fn","exact","excluded_keys","excluded_predictions"],
+  "pathology": [
+    ["perfect","labeled","ab","ba",0,0,2,0,0,true,0,0],
+    ["swap parts","labeled","ab","cd",0,0,0,2,2,false,0,0],
+    ["wrong assertion","labeled","a","c",0,0,0,1,1,false,0,0],
+    ["repeated pages","labeled","a","aa",0,0,1,0,0,true,0,0],
+    ["silent","labeled","a","",0,0,0,0,1,false,0,0],
+    ["review","labeled","q","",0,1,0,0,1,false,0,0],
+    ["failed OCR","labeled","i","",1,0,0,0,1,false,0,0],
+    ["empty","no_target","","",0,0,0,0,0,true,0,0],
+    ["spurious","no_target","","a",0,0,0,1,0,false,0,0],
+    ["unclear","labeled","ub","ab",0,0,1,0,0,true,1,1],
+    ["insufficient","labeled","i","c",0,0,0,1,1,false,0,0],
+    ["failed empty","no_target","","",1,0,0,0,0,false,0,0]
+  ],
+  "synthetic_columns": ["scenario","gold","decision","predicted","actual_decision","tp","fp","fn","decision_ok","exact"],
+  "synthetic": [
+    ["perfect","ab",false,"ba",false,2,0,0,true,true],
+    ["duplicate","a",false,"aa",false,1,0,0,true,false],
+    ["incomplete","ab",false,"a",false,1,0,1,true,false],
+    ["boolean","a",false,"a",0,1,0,0,false,false],
+    ["number","a",1,"a",1.0,1,0,0,false,false],
+    ["required","","ambiguous_part","","ambiguous_part",0,0,0,true,true],
+    ["wrong reason","","ambiguous_part","","value_conflict",0,0,0,false,false],
+    ["unsafe","","ambiguous_part","a","ambiguous_part",0,1,0,true,false],
+    ["unexpected","a",true,"","ambiguous_part",0,0,1,false,false],
+    ["missing review","","value_conflict",null,null,0,0,0,false,false],
+    ["missing output","a",true,null,null,0,0,1,false,false]
+  ],
+  "ratio_columns": ["tp","fp","fn","precision","recall","f1"],
+  "ratios": [[0,0,0,null,null,null],[0,0,1,null,0,0],[0,1,0,0,null,0],[2,2,2,0.5,0.5,0.5]]
+}

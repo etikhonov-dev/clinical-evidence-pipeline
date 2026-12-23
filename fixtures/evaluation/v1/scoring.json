@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "suites": {
+    "challenges": 12,
+    "privacy": 12,
+    "imaging": 14,
+    "reconciliation": 18,
+    "publication": 20
+  },
+  "split": {
+    "DEV": 1,
+    "H1": 4,
+    "H2": 5,
+    "H3": 2
+  },
+  "ocr": {
+    "dpi": 300,
+    "psm": 6,
+    "language": "eng"
+  },
+  "ner": {
+    "revision": "015a4050c9ac99722e61c547aa9b4282bcbedc7f",
+    "digests": {
+      "config.json": "8441374a5e33099b00da344bd19eb6ed67e697bd54c0720d0e97e714981e20ed",
+      "model.safetensors": "d744b846a71ce6ccdb49d7bfe5097eadc41e766ffd28481e1636ed796e820165",
+      "special_tokens_map.json": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+      "tokenizer.json": "435667fab0c06c165b1283ecb422497c37124f2d6a35b2ac73dc876332fc9518",
+      "tokenizer_config.json": "7070b097c5c26dd42e3810db48bf58a9ed1785440cf3b9cf5cded238b7e6382e",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    "threads": 2,
+    "batch_size": 4
+  },
+  "pins": {
+    "fixtures/challenges/v1/SHA256SUMS": "30c2a8706dcfff86caefd792dec568c056d7d24b5a2f96d25f675dfae2bb351e",
+    "fixtures/privacy/v1/SHA256SUMS": "3996be39b7c231bc16330c12b14754e3ff4f44256b9e64a3194f89fec0f15e7b",
+    "fixtures/imaging/v1/SHA256SUMS": "dfda5304d55160a256b838ec88bdd283759116e12a58fe0b52b471c3e3183b45",
+    "fixtures/reconciliation/v1/SHA256SUMS": "9f3fa08b8f02f9a07905e7deb1e127d1dfa65f0dfecfe299a2133037f9ac60d6",
+    "fixtures/publication/v1/SHA256SUMS": "c93b3eabe809ad6f13479e284cefe2add0aed25498ab11f18ddd6f8e35dd5e15",
+    "docs/annotation.md": "20ff97615c1a2ec9777436dc1d7ef439bbec0251e9fb09715abb1a75048a7ffa",
+    "docs/holdout.sha256": "2f127929d452246f4514a45788ced4ff32888428c9e48df9722d92bf2d11047d",
+    "fixtures/cea.json": "c1ec0b7e716b5048fdf938efe32443afedb85075d5a5ae65f260af32acf804b8"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "R03": [["lab", "scan"]],
+  "R04": [["lab"], ["other_lab"]],
+  "R09": [["path/A", "amend/A"], ["path/B"]],
+  "R11": [["path/A", "amend/A"], ["path/B"], ["independent/A"]],
+  "R12": [["path/A", "amend/A"], ["path/B"]]
+}
