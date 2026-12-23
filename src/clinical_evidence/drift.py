@@ -14,7 +14,7 @@ from .evaluation_adapter import FIELDS, predict
 from .numeric import StructuredCEA, compare_cea
 from .probes import require
 
-FOLDER = ev.ROOT / "fixtures/drift/v1"
+FOLDER = ev.ROOT / "fixtures/drift/v2"
 WORKBOOK_COLUMNS = (
     "Patient-ID",
     "carcinoembryonic_antigen",

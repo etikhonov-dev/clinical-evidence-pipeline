@@ -1,0 +1,274 @@
+{
+  "baseline": [
+    {
+      "id": "B01",
+      "surface": "pathology",
+      "description": "Two-part liver biopsy in supported template",
+      "text": "Final diagnosis\nA. Liver, core biopsy: Metastatic adenocarcinoma.\nB. Liver, wedge biopsy: Negative for carcinoma.",
+      "expected_facts": [
+        ["A", "liver", "carcinoma", "present"],
+        ["B", "liver", "carcinoma", "absent"]
+      ],
+      "expected_reviews": []
+    },
+    {
+      "id": "B02",
+      "surface": "pathology",
+      "description": "Colon resection with margins and numeric lymph node count",
+      "text": "Final diagnosis\nA. Sigmoid colon, resection: Invasive adenocarcinoma. All margins are free of carcinoma. No carcinoma in 12 lymph nodes.",
+      "expected_facts": [
+        ["A", "bowel", "carcinoma", "present"],
+        ["A", "bowel", "margin_involvement", "absent"],
+        ["A", "bowel", "nodal_spread", "absent"]
+      ],
+      "expected_reviews": []
+    },
+    {
+      "id": "B03",
+      "surface": "pathology",
+      "description": "Single-part descending colon biopsy",
+      "text": "Final diagnosis\nA. Descending colon, biopsy: Adenocarcinoma.",
+      "expected_facts": [
+        ["A", "bowel", "carcinoma", "present"]
+      ],
+      "expected_reviews": []
+    },
+    {
+      "id": "B04",
+      "surface": "ocr_lab",
+      "description": "Standard scanned serum CEA row",
+      "text": "Accession SYN-BASE-1   Serum CEA   9.8 ng/mL",
+      "structured": {
+        "accession": "SYN-BASE-1",
+        "test": "Serum CEA",
+        "value": "9.8",
+        "unit": "ng/mL"
+      },
+      "expected_resolved": "9.8",
+      "expected_review": null
+    },
+    {
+      "id": "B05",
+      "surface": "structured_lab",
+      "description": "Standard synthetic structured serum CEA payload",
+      "payload": {
+        "origin": "synthetic",
+        "patient": "syn-001",
+        "birth_year": 1962,
+        "coverage_start": "2024-01-01",
+        "coverage_end": "2025-01-19",
+        "source": "synthetic-lab-01",
+        "revision": 1,
+        "status": "final",
+        "collected": "2025-01-04",
+        "issued": "2025-01-04",
+        "available": "2025-01-05",
+        "specimen": "serum",
+        "loinc": "2039-6",
+        "value": "9.8",
+        "unit": "ng/mL"
+      },
+      "expected_accepted": true
+    },
+    {
+      "id": "B06",
+      "surface": "workbook",
+      "description": "Expected four research workbook headers",
+      "headers": [
+        "Patient-ID",
+        "carcinoembryonic_antigen",
+        "chemo_before_liver_resection",
+        "progression_or_recurrence"
+      ],
+      "expected_accepted": true
+    }
+  ],
+  "drifted": [
+    {
+      "id": "TD01",
+      "surface": "pathology",
+      "drift_kind": "part_word_delimiter_shift",
+      "description": "Spelled PART ONE delimiter replaces standard A./1. part markers",
+      "text": "Final diagnosis\nPART ONE — Right hepatic lobectomy specimen: Metastatic adenocarcinoma.",
+      "expected_facts": [],
+      "expected_reviews": ["ambiguous_part"]
+    },
+    {
+      "id": "TD02",
+      "surface": "pathology",
+      "drift_kind": "cross_organ_combined_header",
+      "description": "Combined cross-organ colon and liver resection header must not silently pick one parent",
+      "text": "Final diagnosis\nA. Cecum and liver, combined resection: Invasive adenocarcinoma. All margins are free of carcinoma.",
+      "expected_facts": [],
+      "expected_reviews": ["ambiguous_part"]
+    },
+    {
+      "id": "TD03",
+      "surface": "pathology",
+      "drift_kind": "tabular_synoptic_shift",
+      "description": "Unmarked synoptic block layout with approximate nodal quantifier",
+      "text": "SPECIMEN\nRight colon and appendix\nDIAGNOSIS\nInvasive adenocarcinoma.\nLYMPH NODES\nOver twenty-four lymph nodes, negative for carcinoma.",
+      "expected_facts": [],
+      "expected_reviews": ["ambiguous_part", "uncertain_context"]
+    },
+    {
+      "id": "TD04",
+      "surface": "pathology",
+      "drift_kind": "part_delimiter_shift",
+      "description": "Numbered arrow template replaces A./B. part markers without cross-part leakage",
+      "text": "Final diagnosis\nSpecimen #1 (Liver core) -> Metastatic adenocarcinoma.\nSpecimen #2 (Liver wedge) -> Negative for carcinoma.",
+      "expected_facts": [],
+      "expected_reviews": ["ambiguous_part"]
+    },
+    {
+      "id": "TD05",
+      "surface": "pathology",
+      "drift_kind": "approximate_nodal_quantifier",
+      "description": "Valid specimen header with approximate nodal count routes only the drifted nodal statement to review",
+      "text": "Final diagnosis\nA. Sigmoid colon, resection: Invasive adenocarcinoma. Approximately twenty-two pericolic lymph nodes are negative for carcinoma.",
+      "expected_facts": [
+        ["A", "bowel", "carcinoma", "present"]
+      ],
+      "expected_reviews": ["uncertain_context"]
+    },
+    {
+      "id": "TD06",
+      "surface": "pathology",
+      "drift_kind": "header_paragraph_split",
+      "description": "Blank line splits specimen site from procedure word",
+      "text": "Final diagnosis\nLiver,\n\ncore biopsy: Metastatic adenocarcinoma.",
+      "expected_facts": [],
+      "expected_reviews": ["ambiguous_part"]
+    },
+    {
+      "id": "TD07",
+      "surface": "ocr_lab",
+      "drift_kind": "accession_label_rename",
+      "description": "Lab vendor renames Accession label to CaseID",
+      "text": "CaseID SYN-TD07   Serum CEA   9.8 ng/mL",
+      "structured": {
+        "accession": "SYN-TD07",
+        "test": "Serum CEA",
+        "value": "9.8",
+        "unit": "ng/mL"
+      },
+      "expected_resolved": null,
+      "expected_review": "identity_conflict"
+    },
+    {
+      "id": "TD08",
+      "surface": "ocr_lab",
+      "drift_kind": "unit_synonym_shift",
+      "description": "Lab template switches ng/mL display string to ug/L",
+      "text": "Accession SYN-TD08   Serum CEA   9.8 ug/L",
+      "structured": {
+        "accession": "SYN-TD08",
+        "test": "Serum CEA",
+        "value": "9.8",
+        "unit": "ng/mL"
+      },
+      "expected_resolved": null,
+      "expected_review": "unknown_unit"
+    },
+    {
+      "id": "TD09",
+      "surface": "ocr_lab",
+      "drift_kind": "column_reorder_shift",
+      "description": "Value column moves ahead of test name in scanned lab row",
+      "text": "Accession SYN-TD09   9.8 ng/mL   Serum CEA",
+      "structured": {
+        "accession": "SYN-TD09",
+        "test": "Serum CEA",
+        "value": "9.8",
+        "unit": "ng/mL"
+      },
+      "expected_resolved": null,
+      "expected_review": "ambiguous_link"
+    },
+    {
+      "id": "TD10",
+      "surface": "structured_lab",
+      "drift_kind": "json_field_rename",
+      "description": "Upstream feed renames value key to result_value",
+      "payload": {
+        "origin": "synthetic",
+        "patient": "syn-001",
+        "birth_year": 1962,
+        "coverage_start": "2024-01-01",
+        "coverage_end": "2025-01-19",
+        "source": "synthetic-lab-01",
+        "revision": 1,
+        "status": "final",
+        "collected": "2025-01-04",
+        "issued": "2025-01-04",
+        "available": "2025-01-05",
+        "specimen": "serum",
+        "loinc": "2039-6",
+        "result_value": "9.8",
+        "unit": "ng/mL"
+      },
+      "expected_accepted": false
+    },
+    {
+      "id": "TD11",
+      "surface": "structured_lab",
+      "drift_kind": "json_unit_drift",
+      "description": "Upstream feed sends unmapped unit ug/L",
+      "payload": {
+        "origin": "synthetic",
+        "patient": "syn-001",
+        "birth_year": 1962,
+        "coverage_start": "2024-01-01",
+        "coverage_end": "2025-01-19",
+        "source": "synthetic-lab-01",
+        "revision": 1,
+        "status": "final",
+        "collected": "2025-01-04",
+        "issued": "2025-01-04",
+        "available": "2025-01-05",
+        "specimen": "serum",
+        "loinc": "2039-6",
+        "value": "9.8",
+        "unit": "ug/L"
+      },
+      "expected_accepted": false
+    },
+    {
+      "id": "TD12",
+      "surface": "structured_lab",
+      "drift_kind": "json_status_drift",
+      "description": "Upstream feed begins emitting preliminary lab results",
+      "payload": {
+        "origin": "synthetic",
+        "patient": "syn-001",
+        "birth_year": 1962,
+        "coverage_start": "2024-01-01",
+        "coverage_end": "2025-01-19",
+        "source": "synthetic-lab-01",
+        "revision": 1,
+        "status": "preliminary",
+        "collected": "2025-01-04",
+        "issued": "2025-01-04",
+        "available": "2025-01-05",
+        "specimen": "serum",
+        "loinc": "2039-6",
+        "value": "9.8",
+        "unit": "ng/mL"
+      },
+      "expected_accepted": false
+    },
+    {
+      "id": "TD13",
+      "surface": "workbook",
+      "drift_kind": "workbook_column_rename",
+      "description": "Workbook renames CEA column header",
+      "headers": [
+        "Patient-ID",
+        "cea_preop_ng_ml",
+        "chemo_before_liver_resection",
+        "progression_or_recurrence"
+      ],
+      "expected_accepted": false
+    }
+  ]
+}

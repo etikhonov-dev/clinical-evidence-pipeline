@@ -9,13 +9,15 @@ import pytest
 
 from clinical_evidence import drift
 
-FOLDER = Path(__file__).resolve().parents[1] / "fixtures/drift/v1"
+V1_FOLDER = Path(__file__).resolve().parents[1] / "fixtures/drift/v1"
+FOLDER = Path(__file__).resolve().parents[1] / "fixtures/drift/v2"
 
 
 def test_drift_fixture_checksum():
-    data = (FOLDER / "cases.json").read_bytes()
-    digest = sha256(data).hexdigest()
-    assert (FOLDER / "SHA256SUMS").read_text() == f"{digest}  cases.json\n"
+    for folder in (V1_FOLDER, FOLDER):
+        data = (folder / "cases.json").read_bytes()
+        digest = sha256(data).hexdigest()
+        assert (folder / "SHA256SUMS").read_text() == f"{digest}  cases.json\n"
 
 
 def test_run_suite_detects_template_drift_without_silent_corruption():
