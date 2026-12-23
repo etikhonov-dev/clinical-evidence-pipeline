@@ -39,6 +39,22 @@ def _run(stage, cmd, data):
         raise RuntimeError(f"{stage} failed or timed out") from None
 
 
+def _render_issue(stderr: bytes):
+    """Classify only recognized messages. No source attribution or safety waiver."""
+    if not stderr:
+        return None
+    lines = stderr.splitlines()
+    prefix = rb"Syntax Error(?: \(\d+\))?: "
+    if all(
+        re.fullmatch(prefix + rb"Missing 'endstream' or incorrect stream length", line)
+        for line in lines
+    ):
+        return "stream_length"
+    if all(re.fullmatch(prefix + rb"Bad JPEG data", line) for line in lines):
+        return "image_decode"
+    return "unknown"
+
+
 def _crop(pgm: bytes, region: OCRBox):
     # Poppler's binary PGM. No whitespace stripping in the pixel payload.
     match = re.match(rb"P5\n([1-9]\d{0,4}) ([1-9]\d{0,4})\n255\n", pgm)
@@ -162,6 +178,7 @@ def read_page(
             dpi=dpi,
             words=tuple(_words(result.stdout, crop)),
             render_warning=bool(rendered.stderr),
+            render_issue=_render_issue(rendered.stderr),
             ocr_warning=bool(result.stderr),
             pdf_sha256=sha256(pdf).hexdigest(),
             region=region,

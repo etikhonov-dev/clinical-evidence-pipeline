@@ -2,7 +2,7 @@
 
 from bisect import bisect_left, bisect_right
 from dataclasses import dataclass, field
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import Field, field_validator, model_validator
 
@@ -78,6 +78,7 @@ class OCRPage(Record):
     dpi: Positive
     words: tuple[OCRWord, ...] = Field(min_length=1, repr=False)
     render_warning: bool = False
+    render_issue: Literal["stream_length", "image_decode", "unknown"] | None = None
     ocr_warning: bool = False
     pdf_sha256: str | None = Field(default=None, repr=False, pattern=r"^[a-f0-9]{64}$")
     region: OCRBox | None = None
@@ -85,6 +86,8 @@ class OCRPage(Record):
 
     @model_validator(mode="after")
     def ordered(self) -> Self:
+        if self.render_issue and not self.render_warning:
+            raise ValueError("unflagged render warning")
         crop = None
         if self.region:
             if self.region.page != self.page:

@@ -13,7 +13,7 @@ PGM = b"P5\n10 4\n255\n" + bytes(range(40))
 REGION = OCRBox(page=3, left=200, top=250, right=700, bottom=750)
 
 
-def run(monkeypatch, tsv=HEADER + ROOT + ROW, pgm=PGM):
+def run(monkeypatch, tsv=HEADER + ROOT + ROW, pgm=PGM, warning=b"private warning"):
     from clinical_evidence.ocr import read_page
 
     calls = []
@@ -22,7 +22,7 @@ def run(monkeypatch, tsv=HEADER + ROOT + ROW, pgm=PGM):
         assert kw["timeout"] <= 30 and kw["capture_output"]
         calls.append((cmd, kw["input"]))
         if cmd[0] == "pdftoppm":
-            return subprocess.CompletedProcess(cmd, 0, pgm, b"private warning")
+            return subprocess.CompletedProcess(cmd, 0, pgm, warning)
         assert kw["env"]["OMP_THREAD_LIMIT"] == "1"
         return subprocess.CompletedProcess(cmd, 0, tsv, b"")
 
@@ -119,3 +119,25 @@ def test_private_input_identity_and_recipe(monkeypatch):
     assert (
         result.page.region == REGION and result.page.psm == 6 and result.page.dpi == 300
     )
+
+
+STREAM = b"Syntax Error (123): Missing 'endstream' or incorrect stream length\n"
+
+
+@pytest.mark.parametrize(
+    ("stderr", "kind"),
+    [
+        (b"", None),
+        (STREAM * 3, "stream_length"),
+        (b"Syntax Error (72): Bad JPEG data\n", "image_decode"),
+        (b"PRIVATE\xff", "unknown"),
+        (STREAM + b"PRIVATE", "unknown"),
+    ],
+)
+def test_render_diagnostics_are_closed_and_observational(monkeypatch, stderr, kind):
+    result, calls = run(monkeypatch, warning=stderr)
+    assert result.page.render_issue == kind
+    assert result.page.render_warning is bool(stderr)
+    assert not result.page.ocr_warning
+    assert "PRIVATE" not in result.page.model_dump_json()
+    assert result.text == "CEA" and len(calls) == 2
