@@ -1,7 +1,8 @@
 # Runtime, memory, template drift and cost
 
 Start with the recorded synthetic outputs: [benchmark-v1.json](../examples/benchmark-v1.json),
-[drift-v1.json](../examples/drift-v1.json) and [capacity-v1.json](../examples/capacity-v1.json).
+[drift-v2.json](../examples/drift-v2.json) (post-repair; pre-repair snapshot preserved in
+[drift-v1.json](../examples/drift-v1.json)) and [capacity-v1.json](../examples/capacity-v1.json).
 All measurements below use synthetic inputs only on Apple M2 (8 cores, 16 GiB RAM,
 arm64, Python 3.12.6, Poppler 26.09.0, Tesseract 5.5.1). No real patient files,
 OCR transcripts or private traces appear in these runs.
@@ -54,27 +55,29 @@ Omit `--ner` to benchmark the rules-only workloads without PyTorch.
 
 ## Template drift detection
 
-The [frozen drift suite](../fixtures/drift/v1/protocol.md) tests six baseline
+The [frozen drift suite v2](../fixtures/drift/v2/protocol.md) tests six baseline
 inputs (`B01–B06`) against thirteen drifted templates (`TD01–TD13`) across all
-four intake surfaces: pathology narratives, scanned lab rows, structured JSON
-lab payloads and tabular workbook headers.
+four intake surfaces under the post-repair `specimen-v3` contract: pathology
+narratives, scanned lab rows, structured JSON lab payloads and tabular workbook
+headers. The pre-repair [v1 suite](../fixtures/drift/v1/protocol.md) and
+[drift-v1.json](../examples/drift-v1.json) remain preserved unchanged.
 
 | Split | Cases passed | Text/OCR review rate | Pathology abstention | Linked facts / pathology doc | Schema rejection rate | Silent corruptions |
 |---|---:|---:|---:|---:|---:|---:|
 | Baseline (`B01–B06`) | 6/6 | 0.0% (0/4) | 0.0% (0/3) | 2.00 | 0.0% (0/2) | 0 |
 | Drifted (`TD01–TD13`) | 13/13 | 100.0% (9/9) | 83.3% (5/6) | 0.17 | 100.0% (4/4) | 0 |
 
-* **Per-case fail-safe behavior.** Renamed procedure headers (`TD01`),
-  coordinated multi-subsite hemicolectomy headers (`TD02`), unmarked tabular
-  synoptic blocks (`TD03`), replaced part delimiters (`TD04`) and blank-line
-  header splits (`TD06`) routed to explicit review with zero wrong specimen
-  links. `TD05` demonstrated partial containment: a valid colon resection
-  header retained its primary carcinoma fact while a spelled-out count above
-  twenty (`Twenty-two pericolic lymph nodes...`) routed to `uncertain_context`.
-  Drifted lab rows (`TD07–TD09`) triggered `identity_conflict`, `unknown_unit`
-  and `ambiguous_link` with zero resolved numbers. Renamed JSON keys, unknown
-  units, preliminary statuses and renamed workbook headers (`TD10–TD13`) were
-  rejected before projection.
+* **Per-case fail-safe behavior.** Spelled part delimiters (`TD01`),
+  cross-organ combined resection headers (`TD02`), unmarked tabular synoptic
+  blocks (`TD03`), replaced arrow delimiters (`TD04`) and blank-line header
+  splits (`TD06`) routed to explicit review with zero wrong specimen links.
+  `TD05` demonstrated partial containment: a valid colon resection header
+  retained its primary carcinoma fact while an approximate nodal quantifier
+  (`Approximately twenty-two pericolic lymph nodes...`) routed to
+  `uncertain_context`. Drifted lab rows (`TD07–TD09`) triggered
+  `identity_conflict`, `unknown_unit` and `ambiguous_link` with zero resolved
+  numbers. Renamed JSON keys, unknown units, preliminary statuses and renamed
+  workbook headers (`TD10–TD13`) were rejected before projection.
 * **Batch monitor trigger.** Comparing the drifted batch against the baseline in
   [drift.py](../src/clinical_evidence/drift.py) set `drift_detected: true` and
   fired all three operational alerts (`review_rate_spike`, `extraction_yield_drop`,
@@ -84,7 +87,7 @@ lab payloads and tabular workbook headers.
 ### Reproduce the drift suite
 
 ```sh
-(cd fixtures/drift/v1 && shasum -a 256 -c SHA256SUMS)
+(cd fixtures/drift/v2 && shasum -a 256 -c SHA256SUMS)
 HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
   .venv/bin/python -m clinical_evidence.drift --ner .local/ner --out runs/drift.json
 ```

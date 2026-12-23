@@ -1,0 +1,303 @@
+{
+  "baseline": {
+    "abstained_pathology_cases": 0,
+    "abstention_rate": 0.0,
+    "cases": 6,
+    "fact_yield_per_pathology": 2.0,
+    "linked_facts": 6,
+    "passed": 6,
+    "pathology_cases": 3,
+    "rejected_schema_cases": 0,
+    "rejection_rate": 0.0,
+    "results": [
+      {
+        "abstained": false,
+        "drift_kind": null,
+        "id": "B01",
+        "linked_facts": 2,
+        "passed": true,
+        "rejected": false,
+        "reviews": [],
+        "silent_corruption": false,
+        "surface": "pathology"
+      },
+      {
+        "abstained": false,
+        "drift_kind": null,
+        "id": "B02",
+        "linked_facts": 3,
+        "passed": true,
+        "rejected": false,
+        "reviews": [],
+        "silent_corruption": false,
+        "surface": "pathology"
+      },
+      {
+        "abstained": false,
+        "drift_kind": null,
+        "id": "B03",
+        "linked_facts": 1,
+        "passed": true,
+        "rejected": false,
+        "reviews": [],
+        "silent_corruption": false,
+        "surface": "pathology"
+      },
+      {
+        "abstained": false,
+        "drift_kind": null,
+        "id": "B04",
+        "linked_facts": 1,
+        "passed": true,
+        "rejected": false,
+        "reviews": [],
+        "silent_corruption": false,
+        "surface": "ocr_lab"
+      },
+      {
+        "abstained": false,
+        "drift_kind": null,
+        "id": "B05",
+        "linked_facts": 1,
+        "passed": true,
+        "rejected": false,
+        "reviews": [],
+        "silent_corruption": false,
+        "surface": "structured_lab"
+      },
+      {
+        "abstained": false,
+        "drift_kind": null,
+        "id": "B06",
+        "linked_facts": 0,
+        "passed": true,
+        "rejected": false,
+        "reviews": [],
+        "silent_corruption": false,
+        "surface": "workbook"
+      }
+    ],
+    "review_rate": 0.0,
+    "review_reasons": {},
+    "reviewed_text_cases": 0,
+    "schema_cases": 2,
+    "silent_corruption_count": 0,
+    "text_cases": 4
+  },
+  "drifted": {
+    "abstained_pathology_cases": 5,
+    "abstention_rate": 0.8333333333333334,
+    "cases": 13,
+    "fact_yield_per_pathology": 0.16666666666666666,
+    "linked_facts": 1,
+    "passed": 13,
+    "pathology_cases": 6,
+    "rejected_schema_cases": 4,
+    "rejection_rate": 1.0,
+    "results": [
+      {
+        "abstained": true,
+        "drift_kind": "part_word_delimiter_shift",
+        "id": "TD01",
+        "linked_facts": 0,
+        "passed": true,
+        "rejected": false,
+        "reviews": [
+          "ambiguous_part"
+        ],
+        "silent_corruption": false,
+        "surface": "pathology"
+      },
+      {
+        "abstained": true,
+        "drift_kind": "cross_organ_combined_header",
+        "id": "TD02",
+        "linked_facts": 0,
+        "passed": true,
+        "rejected": false,
+        "reviews": [
+          "ambiguous_part"
+        ],
+        "silent_corruption": false,
+        "surface": "pathology"
+      },
+      {
+        "abstained": true,
+        "drift_kind": "tabular_synoptic_shift",
+        "id": "TD03",
+        "linked_facts": 0,
+        "passed": true,
+        "rejected": false,
+        "reviews": [
+          "ambiguous_part",
+          "uncertain_context"
+        ],
+        "silent_corruption": false,
+        "surface": "pathology"
+      },
+      {
+        "abstained": true,
+        "drift_kind": "part_delimiter_shift",
+        "id": "TD04",
+        "linked_facts": 0,
+        "passed": true,
+        "rejected": false,
+        "reviews": [
+          "ambiguous_part"
+        ],
+        "silent_corruption": false,
+        "surface": "pathology"
+      },
+      {
+        "abstained": false,
+        "drift_kind": "approximate_nodal_quantifier",
+        "id": "TD05",
+        "linked_facts": 1,
+        "passed": true,
+        "rejected": false,
+        "reviews": [
+          "uncertain_context"
+        ],
+        "silent_corruption": false,
+        "surface": "pathology"
+      },
+      {
+        "abstained": true,
+        "drift_kind": "header_paragraph_split",
+        "id": "TD06",
+        "linked_facts": 0,
+        "passed": true,
+        "rejected": false,
+        "reviews": [
+          "ambiguous_part"
+        ],
+        "silent_corruption": false,
+        "surface": "pathology"
+      },
+      {
+        "abstained": true,
+        "drift_kind": "accession_label_rename",
+        "id": "TD07",
+        "linked_facts": 0,
+        "passed": true,
+        "rejected": false,
+        "reviews": [
+          "identity_conflict"
+        ],
+        "silent_corruption": false,
+        "surface": "ocr_lab"
+      },
+      {
+        "abstained": true,
+        "drift_kind": "unit_synonym_shift",
+        "id": "TD08",
+        "linked_facts": 0,
+        "passed": true,
+        "rejected": false,
+        "reviews": [
+          "unknown_unit"
+        ],
+        "silent_corruption": false,
+        "surface": "ocr_lab"
+      },
+      {
+        "abstained": true,
+        "drift_kind": "column_reorder_shift",
+        "id": "TD09",
+        "linked_facts": 0,
+        "passed": true,
+        "rejected": false,
+        "reviews": [
+          "ambiguous_link"
+        ],
+        "silent_corruption": false,
+        "surface": "ocr_lab"
+      },
+      {
+        "abstained": true,
+        "drift_kind": "json_field_rename",
+        "id": "TD10",
+        "linked_facts": 0,
+        "passed": true,
+        "rejected": true,
+        "reviews": [
+          "schema_validation"
+        ],
+        "silent_corruption": false,
+        "surface": "structured_lab"
+      },
+      {
+        "abstained": true,
+        "drift_kind": "json_unit_drift",
+        "id": "TD11",
+        "linked_facts": 0,
+        "passed": true,
+        "rejected": true,
+        "reviews": [
+          "schema_validation"
+        ],
+        "silent_corruption": false,
+        "surface": "structured_lab"
+      },
+      {
+        "abstained": true,
+        "drift_kind": "json_status_drift",
+        "id": "TD12",
+        "linked_facts": 0,
+        "passed": true,
+        "rejected": true,
+        "reviews": [
+          "schema_validation"
+        ],
+        "silent_corruption": false,
+        "surface": "structured_lab"
+      },
+      {
+        "abstained": true,
+        "drift_kind": "workbook_column_rename",
+        "id": "TD13",
+        "linked_facts": 0,
+        "passed": true,
+        "rejected": true,
+        "reviews": [
+          "workbook_schema_drift"
+        ],
+        "silent_corruption": false,
+        "surface": "workbook"
+      }
+    ],
+    "review_rate": 1.0,
+    "review_reasons": {
+      "ambiguous_link": 1,
+      "ambiguous_part": 5,
+      "identity_conflict": 1,
+      "schema_validation": 3,
+      "uncertain_context": 2,
+      "unknown_unit": 1,
+      "workbook_schema_drift": 1
+    },
+    "reviewed_text_cases": 9,
+    "schema_cases": 4,
+    "silent_corruption_count": 0,
+    "text_cases": 9
+  },
+  "monitor": {
+    "alerts": [
+      "review_rate_spike",
+      "extraction_yield_drop",
+      "schema_rejection_spike"
+    ],
+    "drift_detected": true,
+    "fact_yield_ratio": 0.0833,
+    "rejection_rate_delta": 1.0,
+    "review_rate_delta": 1.0,
+    "silent_corruption_count": 0,
+    "thresholds": {
+      "max_rejection_rate_delta": 0.05,
+      "max_review_rate_delta": 0.2,
+      "min_fact_yield_ratio": 0.75
+    }
+  },
+  "passed": true,
+  "variant": "hybrid"
+}

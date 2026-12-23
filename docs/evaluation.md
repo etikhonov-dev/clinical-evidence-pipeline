@@ -269,10 +269,47 @@ and remain stored privately alongside the preserved primary run:
   margin specimen) and non-diagnosis sections included in two reports' regions
   that drove the 25 `ambiguous_link` reviews on gross or synoptic measurements.
 
-The original frozen reference and primary `0/10` scores are preserved unchanged.
-No extractor or scorer changes were made after inspecting H1–H3. These three
+The original frozen reference, private run lock and primary `0/10` scores are
+preserved unchanged without re-running the held-out split. These three
 single-reviewer reports demonstrate safe abstention under header and grammar
 drift and cannot establish population accuracy, whole-report extraction
 performance, de-identification safety or registry accuracy. For cold/warm
 benchmarks against the 6 GiB memory target, synthetic template-drift triggers
 and capacity and review cost modeling, see [operations](operations.md).
+
+## Post-holdout reserve repairs (post-lock)
+
+Using the optional Day 4 reserve, we targeted the two generalized extractor
+failure classes documented above—surgical specimen-header coverage and
+spelled-out nodal counts above twenty—strictly separately from the locked
+primary H1–H3 run. The private lock and `primary/` scores were never modified
+or re-run; validation used only newly invented synthetic regressions and a
+post-lock DEV check.
+
+We froze [24 invented synthetic cases](../fixtures/repairs/v1/cases.json)
+(`RPR01–RPR24`) before changing any extractor code. On the pre-repair
+`specimen-v2` rules, only **7/24** passed; the failing baseline also exposed
+two silent misclassification bugs (`RPR03` mapped `"Hepatic flexure, right
+hemicolectomy"` to `liver` via `"Hepatic"`, and `RPR21` accepted the
+organ-procedure mismatch `"Liver, right hemicolectomy"` as `liver`). After the
+repairs, both `rules` and `hybrid` pass **24/24** (plus 6 rendered PDF cases
+through OCR), while all 76 synthetic evaluation cases, 24 development cases and
+28 readiness cases remain green and DEV remains safely abstaining (`0/2`,
+`0` false positives, `2` `ambiguous_part` reviews).
+
+| Cases | What changed | Safety boundary preserved |
+|---|---|---|
+| RPR01–RPR08 | [Header recognition (`specimen-v3`)](../src/clinical_evidence/rules.py), [lexicon](../src/clinical_evidence/lexicon.py) and [NER normalization](../src/clinical_evidence/normalization.py) support colorectal subsites (`cecum`, `hepatic flexure`, `splenic flexure`, `rectosigmoid junction`), same-organ bowel coordination with benign surgical attachments (`terminal ileum`, `appendix`, `omentum`) and unambiguous colorectal/hepatic procedures (`hemicolectomy`, `low anterior resection`, `sigmoidectomy`, `partial hepatectomy`, `right hepatic lobectomy`, `wedge resection`). | `"hepatic flexure"` never emits a `liver` mention in `rules` or `hybrid`. |
+| RPR09–RPR16 | [Nodal and margin composition](../src/clinical_evidence/pathology_context.py) parses spelled-out counts `21–99` (hyphenated or space-separated), anatomical regional node modifiers (`pericolic`, `mesenteric`, `ileocolic`), single-count negative/positive node statements (`total >= 1`) and `tumor`/`malignancy` within pathology margin and nodal predicates only. | Generic note/radiology lexicons stay unchanged; `0` totals still route to review. |
+| RPR17–RPR24 | [Adversarial boundaries](../tests/test_repairs.py) verify cross-organ coordination (`cecum and liver`), standalone attachment tissue (`terminal ileum and appendix`), unsupported organs (`gallbladder`), unqualified `lobectomy`, organ-procedure mismatches (`Liver, right hemicolectomy`), disjunction (`or`), approximate quantifiers (`over twenty-two`, `approximately thirty`) and invalid ratios (`24 of 21`). | All eight cases route to `ambiguous_part` or `uncertain_context` with zero false definite calls. |
+
+Because `RPR01` and `RPR09` promoted two patterns that previously served as
+template-drift cases in `fixtures/drift/v1`, `v1` is preserved unchanged and
+[drift v2](../fixtures/drift/v2/protocol.md) tests out-of-contract drift beyond
+`specimen-v3`.
+
+```sh
+(cd fixtures/repairs/v1 && shasum -a 256 -c SHA256SUMS)
+HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false TEST_NER_DIR=.local/ner TEST_OCR=1 \
+  .venv/bin/python -m pytest -q tests/test_repairs.py tests/test_drift.py
+```
