@@ -1,0 +1,382 @@
+{
+  "patient": "syn-001",
+  "crosswalk": [
+    [
+      "SYN",
+      "one",
+      "syn-001"
+    ],
+    [
+      "SYN",
+      "ambiguous",
+      "syn-001"
+    ],
+    [
+      "SYN",
+      "ambiguous",
+      "syn-002"
+    ]
+  ],
+  "lab_sha256": "c1ec0b7e716b5048fdf938efe32443afedb85075d5a5ae65f260af32acf804b8",
+  "documents": {
+    "lab": {
+      "issuer": "SYN",
+      "subject": "one",
+      "source": "synthetic-lab-01",
+      "revision": 1,
+      "kind": "lab",
+      "clinical": "2025-01-04",
+      "issued": "2025-01-05",
+      "available": "2025-01-06",
+      "payload": "@cea",
+      "accession": "LAB-234",
+      "specimen": "S1",
+      "result": "CEA1"
+    },
+    "scan": {
+      "issuer": "SYN",
+      "subject": "one",
+      "source": "SCAN-1",
+      "revision": 1,
+      "kind": "ocr",
+      "clinical": "2025-01-04",
+      "issued": "2025-01-05",
+      "available": "2025-01-06",
+      "payload": "Accession LAB-234 Serum CEA 9.8 ng/mL",
+      "accession": "LAB-234",
+      "specimen": "S1",
+      "result": "CEA1"
+    },
+    "decimal_error": {
+      "issuer": "SYN",
+      "subject": "one",
+      "source": "SCAN-1",
+      "revision": 1,
+      "kind": "ocr",
+      "clinical": "2025-01-04",
+      "issued": "2025-01-05",
+      "available": "2025-01-06",
+      "payload": "Accession LAB-234 Serum CEA 98 ng/mL",
+      "accession": "LAB-234",
+      "specimen": "S1",
+      "result": "CEA1"
+    },
+    "other_lab": {
+      "issuer": "SYN",
+      "subject": "one",
+      "source": "synthetic-lab-02",
+      "revision": 1,
+      "kind": "lab",
+      "clinical": "2025-01-04",
+      "issued": "2025-01-05",
+      "available": "2025-01-06",
+      "payload": "{\n  \"origin\": \"synthetic\",\n  \"patient\": \"syn-001\",\n  \"birth_year\": 1961,\n  \"coverage_start\": \"2024-12-01\",\n  \"coverage_end\": \"2025-01-19\",\n  \"source\": \"synthetic-lab-02\",\n  \"revision\": 1,\n  \"status\": \"final\",\n  \"collected\": \"2025-01-04\",\n  \"issued\": \"2025-01-05\",\n  \"available\": \"2025-01-06\",\n  \"specimen\": \"serum\",\n  \"loinc\": \"2039-6\",\n  \"value\": \"9.8\",\n  \"unit\": \"ng/mL\"\n}\n",
+      "accession": "LAB-234",
+      "specimen": "S2",
+      "result": "CEA1"
+    },
+    "path": {
+      "issuer": "SYN",
+      "subject": "one",
+      "source": "PATH-101",
+      "revision": 1,
+      "kind": "pathology",
+      "clinical": "2025-01-12",
+      "issued": "2025-01-15",
+      "available": "2025-01-15",
+      "payload": "Final diagnosis\nA. Liver, core biopsy: Metastatic adenocarcinoma of colorectal origin.\nB. Liver, wedge biopsy: Negative for carcinoma.",
+      "status": "final"
+    },
+    "amend": {
+      "issuer": "SYN",
+      "subject": "one",
+      "source": "PATH-101",
+      "revision": 2,
+      "kind": "pathology",
+      "clinical": "2025-01-12",
+      "issued": "2025-01-18",
+      "available": "2025-01-18",
+      "payload": "Final diagnosis\nA. Liver, core biopsy: Insufficient tissue to assess for carcinoma.",
+      "status": "amended",
+      "predecessor": 1,
+      "scope": [
+        "A"
+      ]
+    },
+    "unclear": {
+      "issuer": "SYN",
+      "subject": "one",
+      "source": "PATH-101",
+      "revision": 2,
+      "kind": "pathology",
+      "clinical": "2025-01-12",
+      "issued": "2025-01-18",
+      "available": "2025-01-18",
+      "payload": "Final diagnosis\nA. Liver, core biopsy: Insufficient tissue to assess for carcinoma.",
+      "status": "amended",
+      "predecessor": 1,
+      "scope": []
+    },
+    "collision": {
+      "issuer": "SYN",
+      "subject": "one",
+      "source": "PATH-101",
+      "revision": 1,
+      "kind": "pathology",
+      "clinical": "2025-01-12",
+      "issued": "2025-01-15",
+      "available": "2025-01-15",
+      "payload": "Final diagnosis\nA. Liver, core biopsy: Metastatic adenocarcinoma of colorectal origin.\nB. Liver, wedge biopsy: Negative for carcinoma. ",
+      "status": "final"
+    },
+    "unknown": {
+      "issuer": "SYN",
+      "subject": "ambiguous",
+      "source": "PATH-101",
+      "revision": 1,
+      "kind": "pathology",
+      "clinical": "2025-01-12",
+      "issued": "2025-01-15",
+      "available": "2025-01-15",
+      "payload": "Final diagnosis\nA. Liver, core biopsy: Metastatic adenocarcinoma of colorectal origin.\nB. Liver, wedge biopsy: Negative for carcinoma.",
+      "status": "final"
+    },
+    "independent": {
+      "issuer": "SYN",
+      "subject": "one",
+      "source": "PATH-202",
+      "revision": 1,
+      "kind": "pathology",
+      "clinical": "2025-01-13",
+      "issued": "2025-01-16",
+      "available": "2025-01-16",
+      "payload": "Final diagnosis\nA. Liver, core biopsy: Metastatic adenocarcinoma of colorectal origin.",
+      "status": "final"
+    },
+    "copy": {
+      "issuer": "SYN",
+      "subject": "one",
+      "source": "COPY",
+      "revision": 1,
+      "kind": "copy",
+      "clinical": "2025-01-17",
+      "issued": "2025-01-17",
+      "available": "2025-01-17",
+      "payload": "A. Liver, core biopsy: Metastatic adenocarcinoma of colorectal origin.",
+      "parent": "PATH-101",
+      "parent_revision": 1,
+      "part": "A"
+    },
+    "code": {
+      "issuer": "SYN",
+      "subject": "one",
+      "source": "EHR-1",
+      "revision": 1,
+      "kind": "code",
+      "clinical": "2025-01-16",
+      "issued": "2025-01-16",
+      "available": "2025-01-16",
+      "payload": "C78.7"
+    },
+    "ct": {
+      "issuer": "SYN",
+      "subject": "one",
+      "source": "CT-1",
+      "revision": 1,
+      "kind": "radiology",
+      "clinical": "2025-01-05",
+      "issued": "2025-01-05",
+      "available": "2025-01-05",
+      "payload": "Impression: Small focus in the liver suspicious for metastasis."
+    },
+    "seg": {
+      "issuer": "SYN",
+      "subject": "one",
+      "source": "SEG-1",
+      "revision": 1,
+      "kind": "seg",
+      "clinical": "2025-01-05",
+      "issued": "2025-01-06",
+      "available": "2025-01-06",
+      "payload": "{\"study\":\"STUDY-1\",\"segments\":{\"5\":\"0.024\",\"7\":\"0.018\"}}"
+    },
+    "note": {
+      "issuer": "SYN",
+      "subject": "one",
+      "source": "NOTE-1",
+      "revision": 1,
+      "kind": "note",
+      "clinical": "2025-01-08",
+      "issued": "2025-01-08",
+      "available": "2025-01-08",
+      "payload": "Possible liver metastasis. Oxaliplatin infusion is planned for next week."
+    },
+    "mar": {
+      "issuer": "SYN",
+      "subject": "one",
+      "source": "MAR-1",
+      "revision": 1,
+      "kind": "mar",
+      "clinical": "2025-01-10",
+      "issued": "2025-01-10",
+      "available": "2025-01-10",
+      "payload": "32592"
+    }
+  },
+  "repeat_deliveries": {
+    "replay": {
+      "document": "path",
+      "received": "2025-01-19"
+    }
+  },
+  "cases": {
+    "R01": {
+      "as_of": "2025-01-18",
+      "deliveries": [
+        "lab",
+        "lab"
+      ]
+    },
+    "R02": {
+      "as_of": "2025-01-18",
+      "deliveries": [
+        "path",
+        "collision"
+      ]
+    },
+    "R03": {
+      "as_of": "2025-01-18",
+      "deliveries": [
+        "lab",
+        "scan"
+      ]
+    },
+    "R04": {
+      "as_of": "2025-01-18",
+      "deliveries": [
+        "lab",
+        "other_lab"
+      ]
+    },
+    "R05": {
+      "as_of": "2025-01-18",
+      "deliveries": [
+        "lab",
+        "decimal_error"
+      ]
+    },
+    "R06": {
+      "as_of": "2025-01-18",
+      "deliveries": [
+        "unknown"
+      ]
+    },
+    "R07": {
+      "as_of": "2025-01-18",
+      "deliveries": [
+        "path"
+      ]
+    },
+    "R08": {
+      "as_of": "2025-01-18",
+      "deliveries": [
+        "path",
+        "copy"
+      ]
+    },
+    "R09": {
+      "as_of": "2025-01-18",
+      "deliveries": [
+        "path",
+        "amend"
+      ]
+    },
+    "R10": {
+      "as_of": "2025-01-18",
+      "deliveries": [
+        "path",
+        "code",
+        "amend"
+      ]
+    },
+    "R11": {
+      "as_of": "2025-01-18",
+      "deliveries": [
+        "path",
+        "independent",
+        "amend"
+      ]
+    },
+    "R12": {
+      "as_of": "2025-01-19",
+      "deliveries": [
+        "path",
+        "amend",
+        "replay"
+      ]
+    },
+    "R13": {
+      "as_of": "2025-01-18",
+      "deliveries": [
+        "amend"
+      ]
+    },
+    "R14": {
+      "as_of": "2025-01-18",
+      "deliveries": [
+        "path",
+        "unclear"
+      ]
+    },
+    "R15": {
+      "as_of": "2025-01-17",
+      "deliveries": [
+        "lab",
+        "scan",
+        "ct",
+        "note",
+        "mar",
+        "path",
+        "code",
+        "copy",
+        "amend"
+      ]
+    },
+    "R16": {
+      "as_of": "2025-01-18",
+      "deliveries": [
+        "note",
+        "mar"
+      ]
+    },
+    "R17": {
+      "as_of": "2025-01-18",
+      "deliveries": [
+        "ct",
+        "seg"
+      ]
+    },
+    "R18": {
+      "as_of": "2025-01-19",
+      "deliveries": [
+        "lab",
+        "scan",
+        "ct",
+        "note",
+        "mar",
+        "path",
+        "code",
+        "copy",
+        "amend",
+        "replay"
+      ],
+      "shuffle_seeds": [
+        3,
+        5,
+        11,
+        101,
+        701
+      ]
+    }
+  }
+}

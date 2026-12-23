@@ -1,0 +1,259 @@
+{
+  "R01": {
+    "events": [
+      "S1/9.8"
+    ],
+    "qualifying": [],
+    "eligible": false,
+    "reviews": [],
+    "copies": 0,
+    "replays": 1,
+    "superseded": 0,
+    "supports": 1
+  },
+  "R02": {
+    "events": [],
+    "qualifying": [],
+    "eligible": false,
+    "reviews": [
+      "revision_collision"
+    ],
+    "copies": 0,
+    "replays": 0,
+    "superseded": 0,
+    "supports": 0
+  },
+  "R03": {
+    "events": [
+      "S1/9.8"
+    ],
+    "qualifying": [],
+    "eligible": false,
+    "reviews": [],
+    "copies": 0,
+    "replays": 0,
+    "superseded": 0,
+    "supports": 2
+  },
+  "R04": {
+    "events": [
+      "S1/9.8",
+      "S2/9.8"
+    ],
+    "qualifying": [],
+    "eligible": false,
+    "reviews": [],
+    "copies": 0,
+    "replays": 0,
+    "superseded": 0,
+    "supports": 2
+  },
+  "R05": {
+    "events": [],
+    "qualifying": [],
+    "eligible": false,
+    "reviews": [
+      "value_conflict"
+    ],
+    "copies": 0,
+    "replays": 0,
+    "superseded": 0,
+    "supports": 0
+  },
+  "R06": {
+    "events": [],
+    "qualifying": [],
+    "eligible": false,
+    "reviews": [
+      "identity_conflict"
+    ],
+    "copies": 0,
+    "replays": 0,
+    "superseded": 0,
+    "supports": 0
+  },
+  "R07": {
+    "events": [
+      "PATH-101/A/positive",
+      "PATH-101/B/negative"
+    ],
+    "qualifying": [
+      "PATH-101/A"
+    ],
+    "eligible": true,
+    "reviews": [],
+    "copies": 0,
+    "replays": 0,
+    "superseded": 0,
+    "supports": 2
+  },
+  "R08": {
+    "events": [
+      "PATH-101/A/positive",
+      "PATH-101/B/negative"
+    ],
+    "qualifying": [
+      "PATH-101/A"
+    ],
+    "eligible": true,
+    "reviews": [],
+    "copies": 1,
+    "replays": 0,
+    "superseded": 0,
+    "supports": 2
+  },
+  "R09": {
+    "events": [
+      "PATH-101/A/insufficient",
+      "PATH-101/B/negative"
+    ],
+    "qualifying": [],
+    "eligible": false,
+    "reviews": [],
+    "copies": 0,
+    "replays": 0,
+    "superseded": 1,
+    "supports": 2
+  },
+  "R10": {
+    "events": [
+      "EHR-1/C78.7",
+      "PATH-101/A/insufficient",
+      "PATH-101/B/negative"
+    ],
+    "qualifying": [],
+    "eligible": false,
+    "reviews": [
+      "review_multiple_targets"
+    ],
+    "copies": 0,
+    "replays": 0,
+    "superseded": 1,
+    "supports": 3
+  },
+  "R11": {
+    "events": [
+      "PATH-101/A/insufficient",
+      "PATH-101/B/negative",
+      "PATH-202/A/positive"
+    ],
+    "qualifying": [
+      "PATH-202/A"
+    ],
+    "eligible": true,
+    "reviews": [],
+    "copies": 0,
+    "replays": 0,
+    "superseded": 1,
+    "supports": 3
+  },
+  "R12": {
+    "events": [
+      "PATH-101/A/insufficient",
+      "PATH-101/B/negative"
+    ],
+    "qualifying": [],
+    "eligible": false,
+    "reviews": [],
+    "copies": 0,
+    "replays": 1,
+    "superseded": 1,
+    "supports": 2
+  },
+  "R13": {
+    "events": [],
+    "qualifying": [],
+    "eligible": false,
+    "reviews": [
+      "missing_predecessor"
+    ],
+    "copies": 0,
+    "replays": 0,
+    "superseded": 0,
+    "supports": 0
+  },
+  "R14": {
+    "events": [],
+    "qualifying": [],
+    "eligible": false,
+    "reviews": [
+      "ambiguous_scope"
+    ],
+    "copies": 0,
+    "replays": 0,
+    "superseded": 0,
+    "supports": 0
+  },
+  "R15": {
+    "events": [
+      "CT-1/possible",
+      "EHR-1/C78.7",
+      "MAR-1/administered",
+      "NOTE-1/planned",
+      "NOTE-1/possible",
+      "PATH-101/A/positive",
+      "PATH-101/B/negative",
+      "S1/9.8"
+    ],
+    "qualifying": [
+      "PATH-101/A"
+    ],
+    "eligible": true,
+    "reviews": [
+      "review_multiple_targets"
+    ],
+    "copies": 1,
+    "replays": 0,
+    "superseded": 0,
+    "supports": 9
+  },
+  "R16": {
+    "events": [
+      "MAR-1/administered",
+      "NOTE-1/planned",
+      "NOTE-1/possible"
+    ],
+    "qualifying": [],
+    "eligible": false,
+    "reviews": [],
+    "copies": 0,
+    "replays": 0,
+    "superseded": 0,
+    "supports": 3
+  },
+  "R17": {
+    "events": [
+      "CT-1/possible",
+      "SEG-1/5/0.024",
+      "SEG-1/7/0.018"
+    ],
+    "qualifying": [],
+    "eligible": false,
+    "reviews": [],
+    "copies": 0,
+    "replays": 0,
+    "superseded": 0,
+    "supports": 3
+  },
+  "R18": {
+    "events": [
+      "CT-1/possible",
+      "EHR-1/C78.7",
+      "MAR-1/administered",
+      "NOTE-1/planned",
+      "NOTE-1/possible",
+      "PATH-101/A/insufficient",
+      "PATH-101/B/negative",
+      "S1/9.8"
+    ],
+    "qualifying": [],
+    "eligible": false,
+    "reviews": [
+      "review_multiple_targets"
+    ],
+    "copies": 1,
+    "replays": 1,
+    "superseded": 1,
+    "supports": 9
+  }
+}
