@@ -7,7 +7,7 @@ from decimal import Decimal
 import duckdb
 from fhirclient.models.bundle import Bundle
 
-from .demo import BASE, LOINC, UCUM
+from .demo import BASE, LOINC, UCUM, check_narrative
 from .projection import DB, ICD, RXNORM, bundle, schema
 from .release_audit import check_audit
 
@@ -132,10 +132,18 @@ def _database(path, p):
         check_audit(db, p)
 
 
+def _check_resource(resource, description, *fields):
+    # Derive the exact permitted XHTML independently of the projection writer.
+    require(resource.keys() == {"resourceType", "id", "text", *fields}, "fhir")
+    check_narrative(resource, description)
+
+
 def _fhir(raw, p):
     doc = json.loads(raw)
     require(doc["resourceType"] == "Bundle" and doc["type"] == "collection", "fhir")
+    require(doc.keys() == {"resourceType", "type", "entry"}, "fhir")
     entries = doc["entry"]
+    require(all(x.keys() == {"fullUrl", "resource"} for x in entries), "fhir")
     by_url = {x["fullUrl"]: x["resource"] for x in entries}
     require(len(entries) == len(by_url), "fhir")
     patient = BASE + "Patient/" + p.patient
@@ -145,19 +153,10 @@ def _fhir(raw, p):
     for url, r in by_url.items():
         require("identifier" not in r and "name" not in r, "privacy")
         require(url == BASE + r["resourceType"] + "/" + r["id"], "fhir")
-        # Enforce policy even if the same faulty writer created the reference bytes.
-        if r["resourceType"] == "Condition":
-            require(
-                "verificationStatus" not in r
-                and not any(k.startswith("onset") for k in r),
-                "fhir",
-            )
-        if r["resourceType"] == "DiagnosticReport":
-            require("issued" not in r, "fhir")
-        if r["resourceType"] == "MedicationAdministration":
-            require("dosage" not in r, "fhir")
         if url != patient:
             require(r["subject"] == {"reference": patient}, "fhir")
+    _check_resource(by_url[patient], "Synthetic patient", "birthDate")
+    common = ("subject", "status", "effectiveDateTime")
     reports = defaultdict(list)
     expected = {patient}
     for e in p.events:
@@ -174,12 +173,13 @@ def _fhir(raw, p):
         r = by_url[url]
         day = "recordedDate" if e.kind == "code" else "effectiveDateTime"
         require(r[day] == e.clinical.isoformat(), "fhir")
+        when = e.clinical.isoformat()
         if e.kind == "pathology":
             (owner,) = [s for s in p.evidence if s.claim == e and s.role == "supports"]
             reports[BASE + "DiagnosticReport/" + owner.source].append((url, owner))
             require(
                 r["status"] == owner.status
-                and r["code"]["text"] == f"Liver pathology, part {e.part}",
+                and r["code"] == {"text": f"Liver pathology, part {e.part}"},
                 "fhir",
             )
             text = r["valueCodeableConcept"]["text"]
@@ -191,6 +191,14 @@ def _fhir(raw, p):
                 }.get(text)
                 == e.state,
                 "fhir",
+            )
+            require(r["valueCodeableConcept"] == {"text": text}, "fhir")
+            _check_resource(
+                r,
+                f"Liver pathology, part {e.part}. {text}.",
+                *common,
+                "code",
+                "valueCodeableConcept",
             )
             if e.state == "positive":
                 require(
@@ -204,7 +212,15 @@ def _fhir(raw, p):
         coding = r["medicationCodeableConcept" if e.kind == "mar" else "code"]
         require(coding == {"coding": [{"system": system, "code": e.concept}]}, "fhir")
         if e.kind == "lab":
+            _check_resource(
+                r,
+                f"Final serum CEA on {when}, {e.value} {e.unit}.",
+                *common,
+                "code",
+                "valueQuantity",
+            )
             q = r["valueQuantity"]
+            require(q.keys() == {"value", "unit", "system", "code"}, "fhir")
             require(
                 r["status"] == "final"
                 and q["code"] == q["unit"] == e.unit
@@ -213,9 +229,25 @@ def _fhir(raw, p):
                 "fhir",
             )
         elif e.kind == "mar":
+            _check_resource(
+                r,
+                f"Oxaliplatin administration completed on {when}.",
+                *common,
+                "medicationCodeableConcept",
+            )
             require(r["status"] == "completed" and e.state == "administered", "fhir")
+        elif e.kind == "code":
+            _check_resource(
+                r,
+                f"Recorded ICD-10-CM {e.concept} on {when}.",
+                "subject",
+                "code",
+                "recordedDate",
+            )
     for url, parts in reports.items():
         report = by_url[url]
+        require(report["code"] == {"text": "Liver pathology"}, "fhir")
+        require(all(x.keys() == {"reference"} for x in report["result"]), "fhir")
         require(
             sorted(x["reference"] for x in report["result"])
             == sorted(u for u, _ in parts),
@@ -232,8 +264,15 @@ def _fhir(raw, p):
             ),
             "fhir",
         )
+        _check_resource(
+            report,
+            f"Liver pathology, {report['status']}. Specimen collected on {report['effectiveDateTime']}.",
+            *common,
+            "code",
+            "result",
+        )
     require(by_url.keys() == expected | reports.keys(), "fhir")
-    # Also prohibit extra fields, duplicate JSON keys, modified narratives or appended bytes.
+    # Canonical bytes also rule out duplicate keys and appended content.
     require(raw == (json.dumps(bundle(p), indent=2) + "\n").encode(), "fhir")
     Bundle(doc, strict=True)
 

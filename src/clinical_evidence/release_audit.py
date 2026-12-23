@@ -106,7 +106,7 @@ def _decisions(plan, snapshot, sources):
 def check_source(plan, rows, cutoff, data):
     """Replay the submitted ledger so even a wholly omitted amendment is visible."""
     snapshot = history(rows, cutoff, data.crosswalk)
-    registration = Lab.model_validate_json(data.documents["lab"].payload)
+    registration = Lab.from_bytes(data.documents["lab"].payload)
     end = min(cutoff, registration.coverage_end)
     _check(
         registration.patient == snapshot.patient

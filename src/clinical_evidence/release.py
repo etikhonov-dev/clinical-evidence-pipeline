@@ -214,7 +214,7 @@ def prepare(rows, as_of):
     if sha256(raw).hexdigest() != MAPPING_PIN or json.loads(raw) != MAP:
         raise ValueError("mapping_drift")
     data, names = trusted(rows)
-    lab = Lab.model_validate_json(data.documents["lab"].payload)
+    lab = Lab.from_bytes(data.documents["lab"].payload)
     h = history(data.select(names), as_of, data.crosswalk)
     if any(
         r.reason not in ("review_multiple_targets", "value_conflict") for r in h.reviews

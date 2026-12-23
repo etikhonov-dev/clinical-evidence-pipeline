@@ -1,7 +1,5 @@
 """One fixed serum CEA identity and a synthetic handoff from the imaging adapter."""
 
-import json
-import re
 from decimal import Decimal
 from typing import Annotated
 
@@ -10,37 +8,8 @@ from pydantic import Field
 from .clinical import Key, Record
 from .demo import Lab
 from .journey import Event, Evidence
+from .measurement_json import decode
 from .numeric import StructuredCEA, compare_cea
-
-
-def _unique(pairs):
-    values = dict(pairs)
-    if len(values) != len(pairs):
-        raise ValueError("duplicate_key")
-    return values
-
-
-def _decimal(token):
-    # Bound lexical precision before any conversion, including signed zero.
-    if not re.fullmatch(r"[0-9]{1,9}(?:\.[0-9]{1,3})?", token):
-        raise ValueError("invalid_decimal")
-    return Decimal(token)
-
-
-def _integer(token):
-    if token == "-0":
-        raise ValueError("signed_zero")
-    return int(token)
-
-
-def _decode(payload):
-    return json.loads(
-        payload.decode(),
-        object_pairs_hook=_unique,
-        parse_float=_decimal,
-        parse_int=_integer,
-        parse_constant=_decimal,
-    )
 
 
 class JourneyLab(Lab):
@@ -81,15 +50,7 @@ def laboratory(rows, patient, ledger):
         return ledger.review(key, "ambiguous_link")
     row = labs[0]
     try:
-        raw = _decode(row.payload)
-        if not isinstance(raw, dict) or type(raw.get("value")) not in (
-            str,
-            int,
-            Decimal,
-        ):
-            raise ValueError("invalid_lab")
-        raw["value"] = _decimal(str(raw["value"]))
-        lab = JourneyLab.model_validate(raw)
+        lab = JourneyLab.from_bytes(row.payload)
         structured = StructuredCEA(
             accession=row.accession,
             test="Serum CEA",
@@ -171,7 +132,7 @@ class Volumes(Record):
 
 def segmentation(row, ledger):
     try:
-        data = Volumes.model_validate(_decode(row.payload))
+        data = Volumes.model_validate(decode(row.payload))
     except (ValueError, RecursionError):
         return ledger.review(row.report, "unsupported_seg")
     if any(Decimal(v) <= 0 or int(k) > 65535 for k, v in data.segments.items()):

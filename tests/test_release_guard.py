@@ -175,6 +175,11 @@ def test_planner_cannot_omit_clinical_decisions(tmp_path, monkeypatch, field):
     "resource,field,value",
     [
         ("Bundle", "type", "batch-response"),
+        ("Bundle", "identifier", {"value": "CANARY"}),
+        ("Patient", "telecom", [{"value": "CANARY"}]),
+        ("Condition", "note", [{"text": "CANARY"}]),
+        ("DiagnosticReport", "conclusion", "CANARY"),
+        ("Observation", "interpretation", [{"text": "CANARY"}]),
         ("Condition", "verificationStatus", {"text": "confirmed"}),
         ("Condition", "onsetDateTime", "2024-12-30"),
         ("DiagnosticReport", "issued", "2025-01-17T00:00:00Z"),
@@ -227,3 +232,49 @@ def test_quarantine_history_is_not_publishable_as_an_empty_report():
         check_source(
             clean.model_copy(update={"registry": registry}), rows, cutoff, data
         )
+
+
+@pytest.mark.parametrize("defect", ["stale_claim", "identifier"])
+def test_narrative_does_not_certify_itself(tmp_path, monkeypatch, defect):
+    rows = load_inputs().select(["path", "amend", "lab"])
+    r1 = publication.publish(tmp_path, "R1", rows, date(2025, 1, 17))
+    real = projection.narrative
+
+    def damaged(text):
+        if "Insufficient tissue" in text:
+            if defect == "stale_claim":
+                text = text.replace(
+                    "Insufficient tissue",
+                    "Metastatic adenocarcinoma of colorectal origin",
+                )
+            else:
+                text += " MRN: SYN-CANARY"
+        return real(text)
+
+    monkeypatch.setattr(projection, "narrative", damaged)
+    with pytest.raises(ValueError, match="fhir|privacy"):
+        publication.publish(tmp_path, "R2", rows, date(2025, 1, 18))
+    assert publication.current(tmp_path) == r1
+
+
+@pytest.mark.parametrize(
+    "prefix",
+    [
+        "Synthetic patient",
+        "Final serum",
+        "Oxaliplatin",
+        "Recorded ICD",
+        "Liver pathology, amended",
+    ],
+)
+def test_all_generated_narratives_are_checked(tmp_path, monkeypatch, prefix):
+    rows = load_inputs().select(["path", "amend", "lab", "mar", "code"])
+    original = projection.narrative
+
+    def changed(text):
+        return original(text + " CANARY" if text.startswith(prefix) else text)
+
+    monkeypatch.setattr(projection, "narrative", changed)
+    with pytest.raises(ValueError, match="fhir"):
+        publication.publish(tmp_path, "R2", rows, date(2025, 1, 18))
+    assert not (tmp_path / "CURRENT").exists()

@@ -11,6 +11,8 @@ import duckdb
 from fhirclient.models.bundle import Bundle
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from .measurement_json import lab_fields
+
 HERE = Path(__file__).parent
 MAPPING_BYTES = (HERE / "mappings.json").read_bytes()
 MAP = json.loads(MAPPING_BYTES)
@@ -41,6 +43,10 @@ class Lab(Record):
     loinc: Literal["2039-6"]
     value: Decimal = Field(ge=0, max_digits=12, decimal_places=3, allow_inf_nan=False)
     unit: Literal["ng/mL"]
+
+    @classmethod
+    def from_bytes(cls, payload: bytes):
+        return cls.model_validate(lab_fields(payload))
 
     @model_validator(mode="after")
     def chronology(self):
@@ -223,6 +229,15 @@ def fhir(event):
     }
 
 
+def check_narrative(resource, description):
+    """Check the closed synthetic XHTML template independently of the writer."""
+    if resource.get("text") != {
+        "status": "generated",
+        "div": '<div xmlns="http://www.w3.org/1999/xhtml">' + description + "</div>",
+    }:
+        raise ValueError("fhir")
+
+
 def validate(db, bundle):
     Bundle(bundle, strict=True)
     patient, item = bundle["entry"]
@@ -246,6 +261,10 @@ def validate(db, bundle):
         raise ValueError("incomplete or duplicate evidence path")
     pid, oid, day, value, test_id, unit_id, code, unit, payload = rows[0]
     evidence = Evidence.model_validate_json(payload)
+    check_narrative(patient["resource"], f"Synthetic patient {pid}")
+    check_narrative(
+        obs, f"Synthetic patient {pid}. Final CEA on {day}, {evidence.value} {unit}."
+    )
     if not all(
         [
             patient["resource"]["resourceType"] == "Patient",
@@ -272,7 +291,7 @@ def validate(db, bundle):
 
 
 def build(source_bytes: bytes, target: Path):
-    lab = Lab.model_validate_json(source_bytes)
+    lab = Lab.from_bytes(source_bytes)
     evidence, event = interpret(lab)
     target.mkdir(mode=0o700, parents=True, exist_ok=False)
     bundle = fhir(event)

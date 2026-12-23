@@ -141,9 +141,12 @@ The [writers](../src/clinical_evidence/projection.py) build a fresh DuckDB
 file in a transaction and serialize a bundle and shifted lineage.
 [Read-back](../src/clinical_evidence/release_validation.py) checks clinical
 fields against the plan, including omitted fields, decimal values, units,
-dates, report ownership, references and audit links. Canonical serialization
-also guards against extra fields. Agreement between two faulty exporters
-alone cannot pass. This is a closed synthetic privacy boundary. It assumes
+dates, report ownership, references and audit links. A separate check
+reconstructs the permitted XHTML from validated facts for each resource.
+It rejects a stale diagnosis or an added identifier even if the writer would
+reproduce the same damaged narrative. Exact field lists restrict the bundle,
+entries and resources. Canonical bytes also catch appended content and
+duplicate keys. This is a closed synthetic privacy boundary. It assumes
 trusted code and local storage. It cannot certify arbitrary databases or PHI.
 
 The [independent audit](../src/clinical_evidence/release_audit.py) replays

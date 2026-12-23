@@ -149,3 +149,28 @@ def test_oncology_modifier_cannot_be_promoted_to_condition(system, code):
 
     with pytest.raises(ValueError):
         standard(system, code, "Condition")
+
+
+@pytest.mark.parametrize(
+    "payload", [b'"value": "9.8", "value": "98"', b'"value": 9.80000000000000001']
+)
+def test_ambiguous_raw_lab_is_rejected(tmp_path, payload):
+    raw = (FIXTURES / "cea.json").read_bytes().replace(b'"value": "9.8"', payload)
+    with pytest.raises(ValueError):
+        build(raw, tmp_path / "candidate")
+    assert not (tmp_path / "candidate").exists()
+
+
+@pytest.mark.parametrize("index", [0, 1])
+def test_small_demo_rejects_modified_narrative(tmp_path, index):
+    target = tmp_path / "run"
+    build((FIXTURES / "cea.json").read_bytes(), target)
+    bundle = json.loads((target / "bundle.json").read_text())
+    bundle["entry"][index]["resource"]["text"]["div"] = (
+        '<div xmlns="http://www.w3.org/1999/xhtml">CANARY</div>'
+    )
+    with (
+        duckdb.connect(str(target / "clinical.duckdb"), read_only=True) as db,
+        pytest.raises(ValueError),
+    ):
+        validate(db, bundle)
