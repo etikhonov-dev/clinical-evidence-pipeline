@@ -1,0 +1,16 @@
+{
+  "I01": {"lesions": [[5,2,8,0.024],[7,1,6,0.018]], "union_voxels": 14, "union_ml": 0.042, "overlap_voxels": 0},
+  "I02": {"same_as": "I01"},
+  "I03": {"same_as": "I01"},
+  "I04": {"same_as": "I01"},
+  "I05": {"lesions": [[5,2,8,0.024],[7,1,6,0.018]], "union_voxels": 13, "union_ml": 0.039, "overlap_voxels": 1},
+  "I06": {"review": "missing_reference"},
+  "I07": {"review": "duplicate_frame"},
+  "I08": {"review": "grid_mismatch"},
+  "I09": {"review": "irregular_spacing"},
+  "I10": {"privacy": "verified"},
+  "I11": {"privacy": "verified", "dates": ["20250112", "20250113"]},
+  "I12": {"privacy": "verified"},
+  "I13": {"blocked": "clinical_overlap"},
+  "I14": {"blocked": "artifact_changed"}
+}

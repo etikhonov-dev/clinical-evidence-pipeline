@@ -1,0 +1,28 @@
+{
+  "shape": [16, 32],
+  "spacing_mm": [1.5, 0.5],
+  "positions_mm": [0, 4, 8],
+  "segments": {"1": "Liver", "5": "Tumor_1", "7": "Tumor_2"},
+  "frames": [[1,0,8,7,15,20], [5,0,10,10,12,12], [5,1,10,10,12,12], [7,1,12,11,14,14]],
+  "patient": "SYN-ID7",
+  "name": "Invented^Seven",
+  "dates": ["20250105", "20250106"],
+  "burned": "ID7",
+  "mask_rows": [0, 6],
+  "cases": {
+    "I01": "baseline",
+    "I02": "reverse_slices_and_frames",
+    "I03": "oblique",
+    "I04": "thickness_3",
+    "I05": "overlap_one",
+    "I06": "remove_middle",
+    "I07": "repeat_frame",
+    "I08": "rotate_seg",
+    "I09": "last_at_9",
+    "I10": "private_nested_overlay_icon",
+    "I11": "remap_and_shift",
+    "I12": "no_ocr_hits",
+    "I13": "mask_into_lesion",
+    "I14": "restore_name_after_write"
+  }
+}
