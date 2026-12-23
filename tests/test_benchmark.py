@@ -115,13 +115,69 @@ def test_optional_ocr_benchmark_observes_child_processes():
     if os.environ.get("TEST_OCR") != "1":
         pytest.skip("set TEST_OCR=1 to exercise Poppler/Tesseract benchmark")
     report = benchmark.run_benchmarks(
-        workloads=("ocr_rules", "end_to_end_rules"),
+        workloads=("ocr_rules", "composite_rules"),
         warm_iterations=2,
     )
     entry = report["workloads"]["ocr_rules"]
     assert entry["cold"]["rusage_children_maxrss_bytes"] > 0
     assert entry["warm"]["within_memory_target"] is True
     assert entry["warm"]["throughput_per_minute"] > 0
-    e2e = report["workloads"]["end_to_end_rules"]
-    assert e2e["cold"]["within_memory_target"] is True
-    assert e2e["warm"]["within_memory_target"] is True
+    composite = report["workloads"]["composite_rules"]
+    assert composite["cold"]["within_memory_target"] is True
+    assert composite["warm"]["within_memory_target"] is True
+
+
+def test_composite_is_not_patient_latency(monkeypatch):
+    from importlib import util
+
+    monkeypatch.setattr(util, "find_spec", lambda _: object())
+    monkeypatch.setattr(benchmark.shutil, "which", lambda _: "installed")
+    workloads = benchmark.default_workloads(ner=None)
+    assert "composite_rules" in workloads
+    assert not any(name.startswith("end_to_end") for name in workloads)
+    for variant in ["rules", "hybrid"]:
+        assert (
+            benchmark._workload_meta("composite_" + variant)[1] == "composite_batches"
+        )
+
+
+def test_clinical_benchmark_rejects_missing_result(monkeypatch):
+    from clinical_evidence import evaluation_adapter
+
+    monkeypatch.setattr(evaluation_adapter, "predict", lambda *a, **kw: None)
+    with pytest.raises(RuntimeError, match="missing clinical"):
+        benchmark._make_runner("clinical_rules", ner=None, pdf_path=None)()
+
+
+def test_ocr_benchmark_rejects_missing_result(tmp_path, monkeypatch):
+    from clinical_evidence import alignment, ocr
+
+    monkeypatch.setattr(ocr, "read_page", lambda *a, **kw: object())
+    monkeypatch.setattr(alignment, "extract_page", lambda *a, **kw: None)
+    path = tmp_path / "synthetic.pdf"
+    path.write_bytes(b"test")
+    with pytest.raises(RuntimeError, match="missing OCR"):
+        benchmark._make_runner("ocr_rules", ner=None, pdf_path=path)()
+
+
+def test_skip_composite_when_imaging_unavailable(monkeypatch):
+    from importlib import util
+
+    monkeypatch.setattr(benchmark.shutil, "which", lambda _: "installed")
+    monkeypatch.setattr(util, "find_spec", lambda _: None)
+    workloads = benchmark.default_workloads(ner=None)
+    assert "ocr_rules" in workloads
+    assert not any(name.startswith(("end_to_end", "composite")) for name in workloads)
+
+
+def test_composite_rejects_missing_imaging_result(tmp_path, monkeypatch):
+    pytest.importorskip("pydicom")
+    from clinical_evidence import alignment, imaging, ocr
+
+    monkeypatch.setattr(ocr, "read_page", lambda *a, **kw: object())
+    monkeypatch.setattr(alignment, "extract_page", lambda *a, **kw: object())
+    monkeypatch.setattr(imaging, "measure", lambda *a, **kw: None)
+    path = tmp_path / "synthetic.pdf"
+    path.write_bytes(b"test")
+    with pytest.raises(RuntimeError, match="missing imaging"):
+        benchmark._make_runner("composite_rules", ner=None, pdf_path=path)()

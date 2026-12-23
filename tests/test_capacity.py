@@ -178,3 +178,37 @@ def test_cli_generates_capacity_report_from_benchmark_file(tmp_path):
     assert "rules" in saved["variants"]
     assert len(saved["variants"]["rules"]["scenarios"]) >= 4
     assert len(saved["variants"]["rules"]["review_sensitivity"]) == 6
+
+
+@pytest.mark.parametrize(
+    "peak,hardware", [(20, {}), (1, {"worker_threads": 9}), (1, {"node_ram_gib": 4})]
+)
+def test_one_worker_must_fit_the_node(peak, hardware):
+    timings = _sample_timings().model_copy(update={"peak_worker_memory_gib": peak})
+    with pytest.raises(ValueError, match="infeasible"):
+        capacity.model_scenario(
+            timings,
+            capacity.default_scenarios()[0],
+            capacity.HardwareAssumptions(**hardware),
+            capacity.ReviewCostAssumptions(),
+        )
+
+
+def test_composite_peak_informs_memory_for_new_and_recorded_names():
+    from pathlib import Path
+
+    report = json.loads(
+        (
+            Path(__file__).resolve().parents[1] / "examples/benchmark-v1.json"
+        ).read_bytes()
+    )
+    for key in ["end_to_end_rules", "composite_rules"]:
+        workloads = report["workloads"]
+        workloads[key] = workloads.pop("end_to_end_rules")
+        workloads[key]["warm"]["peak_tree_rss_bytes"] = 3 * 1024**3
+        assert (
+            capacity.MeasuredTimings.from_benchmark(
+                report, "rules"
+            ).peak_worker_memory_gib
+            == 3
+        )

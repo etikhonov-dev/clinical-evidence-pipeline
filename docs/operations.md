@@ -9,14 +9,28 @@ OCR transcripts or private traces appear in these runs.
 
 ## Cold vs. warm time, CPU, throughput and process-tree memory
 
+These are historical Day 4 measurements. The two rows labeled `end_to_end_*`
+in the saved file are **composite workloads**. Current CLI names are
+`composite_rules` and `composite_hybrid`. Each pass runs OCR on one lab crop,
+processes 12 short clinical inputs, measures one synthetic segmentation and
+publishes two releases from a separate frozen journey. Publication does
+not consume the preceding extraction outputs. The timing cannot establish
+patient-level latency. The capacity reader accepts either naming convention.
+
+Five warm passes give descriptive percentiles only. On these short clinical
+inputs the hybrid took about 51 times as long per document as rules alone,
+with identical linked-fact scores. The workload provides no basis for a
+hospital tail-latency target or a general model ranking.
+
 The [benchmark runner](../src/clinical_evidence/benchmark.py) executes each
 workload in an isolated child Python process. Cold runs measure full process
 launch, imports, model loading and one pass. Warm runs execute one unmeasured
 warmup pass and five timed passes inside the same worker. A background thread
 samples live RSS across the worker and all live descendants (`pdftoppm` and
 `tesseract`) every 10 ms via `libproc` on macOS (or `/proc` on Linux). We also
-report the conservative kernel upper bound (`RUSAGE_SELF + RUSAGE_CHILDREN`
-`ru_maxrss`) so short-lived child spikes cannot hide between samples. All seven
+report the sum of self and child peak RSS. The recorded field
+`rusage_upper_bound_bytes` assumes sequential children. It cannot bound the
+memory of arbitrary concurrent process trees. All seven
 workloads stayed far below the **6 GiB** default target.
 
 | Workload (items/iter) | Cold wall | Warm mean (p95) | Speedup | Warm CPU cores | Warm throughput | Live tree peak RSS | `rusage` upper bound | Headroom vs. 6 GiB |
@@ -51,7 +65,9 @@ export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
 .venv/bin/python -m clinical_evidence.benchmark --ner .local/ner --warm-iterations 5 --out runs/benchmark.json
 ```
 
-Omit `--ner` to benchmark the rules-only workloads without PyTorch.
+Omit `--ner` to benchmark the rules-only workloads without PyTorch. The
+composite also requires NumPy and pydicom. Missing stage results stop the run.
+Use the separate evaluation suite to check correctness.
 
 ## Template drift detection
 
@@ -84,6 +100,12 @@ headers. The pre-repair [v1 suite](../fixtures/drift/v1/protocol.md) and
   `schema_rejection_spike`) with `silent_corruption_count: 0` on both `rules`
   and `hybrid`.
 
+Silent corruption is measurable on labeled examples. The guard checks for
+lost reviews even when supported facts survive, surplus or duplicated facts,
+unreviewed omissions and wrong OCR results. Unlabeled batch telemetry reports
+an unknown corruption count (`null`). Changes in review rate, extraction
+yield and schema rejection rate can prompt investigation on their own.
+
 ### Reproduce the drift suite
 
 ```sh
@@ -96,8 +118,12 @@ HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
 
 The [capacity model](../src/clinical_evidence/capacity.py) reads measured warm
 timings and peak memory directly from `examples/benchmark-v1.json` and pairs
-them with explicit hardware and labor assumptions (illustrative planning figures,
-not vendor quotes or hospital SLAs):
+them with illustrative hardware and labor assumptions. The model rejects a
+node if the larger of measured worker memory and reserved memory exceeds its
+RAM, or one worker requires more CPU threads than available vCPUs. The
+scenarios omit storage, redundancy, queueing and other hospital services.
+The OCR proxy has about 1/19 the pixels of a full 300 dpi page. Actual
+page time must be measured on representative scans before sizing a deployment.
 
 * **Node profile:** 8 vCPU / 16 GiB RAM local workstation or single CPU VM,
   6 GiB worker memory cap (2 workers/node under the cap; measured RSS fits 26+
@@ -116,14 +142,14 @@ not vendor quotes or hospital SLAs):
 | Scenario (`hybrid` warm timings) | Docs/day (peak/hr) | Scanned % | Review rate | Nodes (peak extract util) | DuckDB writer peak util | Annual hardware (on-prem) | Annual human review (FTE) | Review share of total | Total $/doc |
 |---|---:|---:|---:|---|---:|---:|---:|---:|---:|
 | Single center, in-template | 250 (75/hr) | 25% | 16.7% | 1 (0.21%) | 0.004% | $1,200 | $46,956 (0.38 FTE) | 97.5% | $0.74 |
-| Single center, current real pathology | 250 (75/hr) | 100% | 100.0% | 1 (0.77%) | 0.004% | $1,200 | $281,667 (2.26 FTE) | 99.6% | $4.35 |
+| Single center, all reports reviewed | 250 (75/hr) | 100% | 100.0% | 1 (0.77%) | 0.004% | $1,200 | $281,667 (2.26 FTE) | 99.6% | $4.35 |
 | Regional network (10×) | 2,500 (750/hr) | 25% | 25.0% | 1 (2.12%) | 0.010% | $1,200 | $704,167 (5.64 FTE) | 99.8% | $1.09 |
 | Backlog replay stress | 10,000 (3,000/hr) | 100% | 25.0% | 1 (30.92%) | 0.024% | $1,200 | $2,816,667 (22.57 FTE) | 99.96% | $1.08 |
 
-* **Compute vs. review economics.** Local CPU hardware is negligible across all
-  four scales (even `backlog_replay_stress` stays under 31% single-worker peak
+* **Compute vs. review economics.** The model assigns a small cost share to CPU hardware across all
+  four scenarios (even `backlog_replay_stress` stays under 31% single-worker peak
   utilization on one 8-core machine for `hybrid` and 27.3% for `rules`). Human
-  review accounts for **97.5%–99.96%** of annual operating cost.
+  review accounts for **97.5%–99.96%** of the two modeled cost categories combined.
 * **Single DuckDB writer constraint.** Serializing 4 to 24 atomic releases/day
   consumes 0.48–2.87 s/day on the synthetic single-patient fixture (<0.03% peak
   utilization). Re-measure release write time before extrapolating to large
@@ -139,11 +165,19 @@ not vendor quotes or hospital SLAs):
 | 50.0% | 32,500 | 2,166.7 | 1.128 | $140,833 | $2.19 |
 | 100.0% (observed H1–H3) | 65,000 | 4,333.3 | 2.257 | $281,667 | $4.35 |
 
-Under current real-pathology abstention (100% review), the pipeline still avoids
-silent false positives, but requires ~2.26 FTE of human review at single-center
-volume. Every 10-percentage-point reduction in safe abstention rate saves
-~$28,167/yr (0.23 FTE) per center—over 23× the annual workstation cost—so safe
-specimen-header coverage is the highest-leverage engineering investment.
+The three held-out reports all generated review flags. They do not establish
+the review rate or minutes required in a hospital. If all 65,000 reports
+require review, annual labor cost at $65/hour depends on time per report.
+
+| Minutes per report | Reviewer FTE | Annual labor cost |
+|---:|---:|---:|
+| 4 | 2.26 | $281,667 |
+| 8 | 4.51 | $563,333 |
+| 12 | 6.77 | $845,000 |
+
+These estimates use 1,920 hours per FTE. No reviewer time savings were
+measured. Establishing savings requires timed abstraction with and without
+assistance and an independent check for missed findings.
 
 ### Reproduce the capacity model
 

@@ -29,9 +29,10 @@ class MeasuredTimings(Assumption):
         ocr = workloads[f"ocr_{variant}"]["warm"]
         pub = workloads["reconcile_publish"]["warm"]
         relevant = [clin, ocr, pub]
-        e2e_key = f"end_to_end_{variant}"
-        if e2e_key in workloads:
-            relevant.append(workloads[e2e_key]["warm"])
+        # benchmark-v1 used the legacy end_to_end name for this composite.
+        for key in (f"composite_{variant}", f"end_to_end_{variant}"):
+            if key in workloads:
+                relevant.append(workloads[key]["warm"])
         peak_bytes = max(
             max(w["peak_tree_rss_bytes"], w["rusage_upper_bound_bytes"])
             for w in relevant
@@ -146,12 +147,12 @@ def model_scenario(
     effective_mem_gib = max(
         hardware.worker_memory_cap_gib, timings.peak_worker_memory_gib
     )
-    by_ram = max(1, int(hardware.node_ram_gib // effective_mem_gib))
-    by_measured_ram = max(
-        1, int(hardware.node_ram_gib // timings.peak_worker_memory_gib)
-    )
-    by_cpu = max(1, hardware.node_vcpus // hardware.worker_threads)
+    by_ram = int(hardware.node_ram_gib // effective_mem_gib)
+    by_measured_ram = int(hardware.node_ram_gib // timings.peak_worker_memory_gib)
+    by_cpu = hardware.node_vcpus // hardware.worker_threads
     workers_per_node = min(by_ram, by_cpu)
+    if not workers_per_node:
+        raise ValueError("infeasible node: one worker exceeds RAM or CPU budget")
 
     required_workers = max(
         1,

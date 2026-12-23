@@ -13,6 +13,7 @@ import threading
 import time
 from collections import deque
 from datetime import date
+from importlib import util
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -250,8 +251,8 @@ def _workload_meta(name: str) -> tuple[int, str, bool, bool]:
         "ocr_rules": (1, "pages", False, True),
         "ocr_hybrid": (1, "pages", True, True),
         "reconcile_publish": (2, "releases", False, False),
-        "end_to_end_rules": (1, "patient_batches", False, True),
-        "end_to_end_hybrid": (1, "patient_batches", True, True),
+        "composite_rules": (1, "composite_batches", False, True),
+        "composite_hybrid": (1, "composite_batches", True, True),
     }
     if name not in table:
         raise ValueError(f"unknown workload: {name}")
@@ -278,8 +279,8 @@ def _make_runner(name: str, *, ner: Path | None, pdf_path: Path | None):
     if name in {
         "clinical_rules",
         "clinical_hybrid",
-        "end_to_end_rules",
-        "end_to_end_hybrid",
+        "composite_rules",
+        "composite_hybrid",
     }:
         clinical_inputs = json.loads(
             (ev.ROOT / "fixtures/challenges/v1/inputs.json").read_bytes()
@@ -292,7 +293,7 @@ def _make_runner(name: str, *, ner: Path | None, pdf_path: Path | None):
         pdf_bytes = pdf_path.read_bytes()
 
     journey_rows = None
-    if name in {"reconcile_publish", "end_to_end_rules", "end_to_end_hybrid"}:
+    if name in {"reconcile_publish", "composite_rules", "composite_hybrid"}:
         from . import publication_demo as pub_demo
         from . import reconciliation_demo as rec_demo
 
@@ -303,7 +304,11 @@ def _make_runner(name: str, *, ner: Path | None, pdf_path: Path | None):
         from .evaluation_adapter import predict
 
         for row in clinical_inputs:
-            predict(row["kind"], row["text"], row.get("structured"), model=model)
+            result = predict(
+                row["kind"], row["text"], row.get("structured"), model=model
+            )
+            if result is None:
+                raise RuntimeError("missing clinical result")
 
     def run_ocr() -> None:
         from .alignment import extract_page
@@ -312,7 +317,7 @@ def _make_runner(name: str, *, ner: Path | None, pdf_path: Path | None):
 
         box = OCRBox(page=1, left=0, top=0, right=1000, bottom=1000)
         page = read_page(pdf_bytes, box, dpi=300, psm=6)
-        extract_page(
+        result = extract_page(
             page,
             document_id="bench-scan",
             revision=1,
@@ -320,6 +325,9 @@ def _make_runner(name: str, *, ner: Path | None, pdf_path: Path | None):
             kind="ocr",
             model=model,
         )
+
+        if result is None:
+            raise RuntimeError("missing OCR result")
 
     def run_reconcile_publish() -> None:
         from .publication import current, publish
@@ -338,7 +346,8 @@ def _make_runner(name: str, *, ner: Path | None, pdf_path: Path | None):
 
         recipe = json.loads((ev.ROOT / "fixtures/imaging/v1/inputs.json").read_bytes())
         files = render(recipe, "baseline")
-        measure(*reopen(files), source="synthetic", revision=1)
+        if measure(*reopen(files), source="synthetic", revision=1) is None:
+            raise RuntimeError("missing imaging result")
 
     if name in {"clinical_rules", "clinical_hybrid"}:
         return run_clinical
@@ -347,13 +356,14 @@ def _make_runner(name: str, *, ner: Path | None, pdf_path: Path | None):
     if name == "reconcile_publish":
         return run_reconcile_publish
 
-    def run_end_to_end() -> None:
+    def run_composite() -> None:
+        # Independent fixtures run in sequence. Publication uses journey_rows.
         run_ocr()
         run_clinical()
         run_imaging_once()
         run_reconcile_publish()
 
-    return run_end_to_end
+    return run_composite
 
 
 def _cpu_times() -> tuple[float, float]:
@@ -478,9 +488,11 @@ def default_workloads(*, ner: Path | None) -> tuple[str, ...]:
     if ner is not None:
         chosen.append("clinical_hybrid")
     if has_ocr:
-        chosen.extend(["ocr_rules", "end_to_end_rules"])
-        if ner is not None:
-            chosen.extend(["ocr_hybrid", "end_to_end_hybrid"])
+        imaging = all(util.find_spec(pkg) for pkg in ("pydicom", "numpy"))
+        for variant in ("rules", "hybrid") if ner is not None else ("rules",):
+            chosen.append(f"ocr_{variant}")
+            if imaging:
+                chosen.append(f"composite_{variant}")
     return tuple(chosen)
 
 
