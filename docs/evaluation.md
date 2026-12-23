@@ -1,0 +1,213 @@
+# Which errors would change a clinical decision?
+
+Start with [the synthetic scorecard](../examples/evaluation-v1.json). Both
+clinical extractors tied on all 13 linked facts. The comparison provides no
+evidence of an accuracy gain from adding NER on these visible examples. A
+separate test of PHI detection shows why the *type* of match matters.
+
+| Visible suite | Result | What was verified |
+|---|---:|---|
+| Clinical text | 12/12 per variant | 13 matching facts, 12 correct decisions, 2 required reviews and 0 unexpected reviews across 10 answerable cases |
+| Privacy | 12/12 | 10 accepted derivatives and 2 quarantines, including a scan with identifying OCR words deliberately removed before masking |
+| Imaging | 14/14 | 5 measurement cases, 4 reviews, 3 verified derivatives and 2 blocked |
+| Reconciliation | 18/18 | 0 false merges in 10 distinct pairs and 0 false splits in 4 same-event pairs. Four eligible cases, no eligibility errors |
+| Publication | 20/20 | 9 exact release readbacks and 11 faults with the previous release intact |
+
+The 76 cases exercise different contracts. They reuse source patterns and some
+reuse the same evidence. Each suite has its own denominator. No real inputs
+contribute to this table.
+
+## Reproduce the result
+
+Run from the checkout root with a fresh output directory. With the [base
+installation](../README.md#run-it), this first command needs no external model,
+OCR executable or research data.
+
+```sh
+.venv/bin/python -m clinical_evidence.evaluation_demo synthetic --clinical-only --out runs/rules
+```
+
+For all five suites, install the [optional dependencies and system tools](day1.md#prerequisites),
+including Poppler and English Tesseract. Use the pinned [clinical NER](ner.md)
+and [PHI](privacy.md#optional-offline-phi-comparison) checkpoints for the paired
+run below. Omit either flag to omit that model comparison. A requested model
+that cannot load stops the run.
+
+```sh
+export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+.venv/bin/python -m clinical_evidence.evaluation_demo synthetic \
+  --ner .local/ner --phi .local/deid-v1 --out runs/paired
+cat runs/paired/scores.json
+```
+
+The runner records scope, code fingerprint, model revisions and scoring pin.
+The [saved example](../examples/evaluation-v1.json) records the source snapshot
+used here. Later source changes will change the fingerprint. An unsuccessful
+suite returns a nonzero exit. If a legacy suite aborts, its failure class replaces
+the count because partial results are unavailable.
+
+## Read the evidence
+
+1. **Check the reference first.** The [frozen contract](../fixtures/evaluation/v1/protocol.md)
+   binds the five manifests, worksheet protocol, split, OCR settings, model
+   digests and [pair labels](../fixtures/evaluation/v1/grouping.json). All five
+   original protocols still apply. The [27 worked examples](../fixtures/evaluation/v1/examples.json)
+   test the scorer. For example, swapping two parts gives zero matches, two
+   extras and two misses. Preserve v1 when changing a policy.
+2. **Follow one decision.** Compare S07 in the synthetic prediction and trace
+   files against [the answers](../fixtures/challenges/v1/answers.json). An empty
+   positive-part list is correct. The fact must still say insufficient. A
+   negative assertion would leave the decision correct and fail the case.
+   The [adapter](../src/clinical_evidence/evaluation_adapter.py) receives the
+   text, source kind and optional structured record. The harness joins IDs and
+   saves predictions and separate traces before parsing answers.
+3. **Check both denominators.** The [scorer](../src/clinical_evidence/evaluation.py)
+   sums exact matches, extras and misses within source. Precision divides
+   matches by predictions, recall by reference facts. F1 divides twice the
+   matches by twice the matches plus extras and misses. Zero denominators yield
+   null. The paired counts show shared and unique hits and false positives.
+4. **Inspect event identity.** R03 groups the lab and scan together. R04 keeps
+   two equal values from distinct specimens separate. R09, R11 and R12 test
+   the amended part against its previous revision and independent specimens.
+   A superseded record still identifies the same event. It supplies no current
+   support. Unassigned pairs fail independently.
+5. **Separate detection from release.** Among 16 labeled spans in nine texts,
+   rules matched 16 exactly. The standalone PHI model matched 2 with 20 extras
+   and covered 5 completely. The combined detector matched 10 with 6 extras
+   and covered all 16. Coverage allows a wider mask or a category error.
+   Only the deterministic policy drives derivative acceptance. The model
+   comparisons are diagnostics. No real-world leakage rate follows from them.
+
+## Private pathology sequence
+
+Use the [worksheet](annotation.md) and its original frozen reference. Keep
+the environment offline. The following development command verifies the
+combined worksheet snapshot locally and processes the DEV PDF alone.
+
+```sh
+.venv/bin/python -m clinical_evidence.evaluation_demo dev
+```
+
+Inspect the new private development directory under `.local/evaluation-v1`.
+Start with `scores.json`, then `discrepancies.json` and the page trace. Each
+variant receives the same OCR objects from a single 300 dpi grayscale English
+pass with page segmentation mode 6. The [worker](../src/clinical_evidence/evaluation_pathology.py)
+receives PDF bytes, rectangles and an engine. The separation is an in-process
+interface. Use a trusted local machine. The trace contains sensitive OCR words,
+positions, warnings and linked graphs. Directory mode is 0700 and file mode
+is 0600. Keep all private files out of Git and logs.
+
+* Only manually localized regions are measured. Page is a locator. The unit
+  is report, printed part, parent specimen, finding and assertion. A repeated
+  tuple across pages counts once. Ownership never carries across pages.
+* A failed page stays in the evaluation. A review leaves any unreturned
+  reference fact missed. Report-level miss context is descriptive. Check
+  warnings and original pixels before assigning a cause. Discrepancy flags
+  can overlap. A possible specimen swap requires human confirmation.
+* Keep no-target reports in false-positive accounting. Show excluded report
+  counts and unclear keys separately. Uncertainty and insufficiency are
+  scorable clinical states.
+
+**Stop after DEV until the extractor and scorer are final.** The separate
+`lock` subcommand verifies the checkpoint and source pins, then writes a
+create-only private lock over the reference, environment, package source,
+OCR binaries and English data. It performs no OCR. Only after that, the
+`holdout --confirm-primary` subcommand can create the primary directory.
+It verifies the lock again, saves predictions before scoring and refuses
+a second run. Preserve a partial directory after interruption and document
+any recovery separately. These checks detect drift and accidental reuse.
+An operator who can rewrite files can also rewrite the lock.
+
+Keep DEV separate from H1–H3. Inspect the held-out discrepancies only after
+the primary scores are saved. Preserve the first result and avoid tuning on
+these reports. Export only reviewed aggregates. A single reviewer and three
+reports cannot establish population performance, whole-report extraction
+accuracy, de-identification safety or registry accuracy.
+
+## DEV error analysis
+
+**Both extractors still missed both linked facts.** On the single development
+report, neither variant emitted a linked prediction. Each returned two
+`ambiguous_part` reviews with no failed pages. Precision is undefined and
+recall is 0/2. These results are separate from the primary evaluation.
+
+| Diagnostic on the same DEV region | Before | After |
+|---|---:|---:|
+| Exact finding and assertion pairs before ownership, per variant | 1/2 | 2/2 |
+| Supported parent specimens, per variant | 0 | 0 |
+| Exact linked facts, per variant | 0/2 | 0/2 |
+
+The first row is a post hoc diagnostic. Compare the multiset of current
+patient findings and assertions before linking, collapsing adenocarcinoma
+to carcinoma as in the task vocabulary. Ignore part and specimen only for
+this diagnostic. The [frozen score](../fixtures/evaluation/v1/protocol.md)
+requires both. The original reviewer clarified one parent after the first
+development run. Rescoring the same predictions with only that field
+changed left the counts unchanged. The separate sensitivity record stays
+private. The original worksheet, scorer and predictions remain intact.
+
+**Rendering.** Both runs had identical OCR words and boxes. Poppler returned
+a raster with a stream-length warning. A separate local comparison found
+ink in every OCR box and localized the reported offsets to character maps.
+That check cannot establish transcription quality. The [OCR adapter](../src/clinical_evidence/ocr.py)
+retains a warning flag and a closed category, discards diagnostic text and
+makes no safety inference about the affected objects. Mixed or unfamiliar
+messages become `unknown`. Existing privacy and numeric gates still see the
+warning. There is no second renderer or retry in the scored path.
+
+**What changed.** The [24 invented cases](../fixtures/development/v1/cases.json)
+were fixed before implementing these changes. The original rules passed
+5/24. Both final variants pass 24/24. These visible development checks stay
+outside the 76 synthetic challenges.
+
+| Cases | What to inspect |
+|---|---|
+| D01–D08 | [Header recognition](../src/clinical_evidence/rules.py) accepts supported colon subsites, procedure-first headers and a single wrapped line. Source offsets stay unchanged. |
+| D09–D16 | [Nodal composition](../src/clinical_evidence/pathology_context.py) consumes the generic disease mention once and lets the assertion engine distinguish absence, uncertainty and inadequate tissue. |
+| D17–D24 | [Ownership tests](../tests/test_development.py) distinguish origin from specimen, stop inheritance at damaged markers, and require evidence for each parent. |
+
+For example, “Colon resection: No lymph node metastasis.” has an unmarked
+bowel parent and one absent nodal finding. “No lymph node metastasis.”
+alone supplies the same finding and assertion but no parent. The second
+passage needs review. Inferring a parent from a disease site, a margin
+mention or the reviewer’s answer would conceal the remaining DEV failure.
+Unrecognized wording, coordination and damaged markers remain risks.
+
+Run the new checks from the checkout root. Omit TEST_NER_DIR for rules only.
+
+```sh
+(cd fixtures/development/v1 && shasum -a 256 -c SHA256SUMS)
+HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false TEST_NER_DIR=.local/ner \
+  .venv/bin/python -m pytest -q tests/test_development.py tests/test_alignment.py tests/test_ocr.py
+```
+
+## Pre-holdout safety checks
+
+We froze [28 more invented cases](../fixtures/readiness/v1/cases.json) after
+finding errors in the development extractor. The original rules passed 2/28.
+After the repairs, rules and hybrid each passed 28/28. These are visible
+regression checks, separate from the 76 synthetic challenges and the real
+reports. The [test suite](../tests/test_development.py) also renders six of
+these cases as PDFs and checks the final tuples after OCR for both variants.
+
+| Cases | Failure to prevent | Required behavior |
+|---|---|---|
+| SFT01–10 | Assigning a later biopsy to the previous bowel part | End ownership at a new marker even when its tissue is unsupported. Preserve source offsets. The worksheet example yields the same four facts inline and across lines. |
+| SFT11–21 | Turning a node count into a primary tumor assertion | Interpret the count together with its predicate. Keep the parent bowel specimen. Withhold invalid counts and consume the supporting cancer mention even on review. |
+| SFT22–28 | Letting a local negative or hedge change the primary diagnosis | Bind the status to its margin or node heading, including across a wrapped line. Stop at a new part. |
+
+For example, “A. Colon resection: adenocarcinoma. No carcinoma in 12 lymph
+nodes.” yields a present carcinoma and absent nodal spread in A. Treating
+both mentions as primary tumors would create a false contradiction.
+
+The DEV predictions, trace and scores stayed byte-identical to the preceding
+run. The two missing parent links remain unresolved. Both variants share
+these rules, so agreement cannot independently validate ownership. Unfamiliar
+syntax, lost markers and cross-page ownership remain limitations. Stop
+development here and keep the primary run separate.
+
+```sh
+(cd fixtures/readiness/v1 && shasum -a 256 -c SHA256SUMS)
+HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false TEST_NER_DIR=.local/ner TEST_OCR=1 \
+  .venv/bin/python -m pytest -q tests/test_development.py
+```

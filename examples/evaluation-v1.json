@@ -1,0 +1,142 @@
+{
+  "challenges": {
+    "hybrid": {
+      "answerable": 10,
+      "cases": 12,
+      "decision_errors": [],
+      "decisions": 12,
+      "duplicates": [],
+      "f1": 1.0,
+      "failed": [],
+      "fn": 0,
+      "fp": 0,
+      "missing": [],
+      "passed": 12,
+      "precision": 1.0,
+      "recall": 1.0,
+      "required_reviews": 2,
+      "review_reasons": {
+        "ambiguous_part": 1,
+        "value_conflict": 1
+      },
+      "safe_reviews": 2,
+      "tp": 13,
+      "unexpected_reviews": 0,
+      "unsafe_resolutions": 0
+    },
+    "paired": {
+      "both": 13,
+      "fp_both": 0,
+      "fp_hybrid_only": 0,
+      "fp_rules_only": 0,
+      "hybrid_only": 0,
+      "neither": 0,
+      "rules_only": 0
+    },
+    "rules": {
+      "answerable": 10,
+      "cases": 12,
+      "decision_errors": [],
+      "decisions": 12,
+      "duplicates": [],
+      "f1": 1.0,
+      "failed": [],
+      "fn": 0,
+      "fp": 0,
+      "missing": [],
+      "passed": 12,
+      "precision": 1.0,
+      "recall": 1.0,
+      "required_reviews": 2,
+      "review_reasons": {
+        "ambiguous_part": 1,
+        "value_conflict": 1
+      },
+      "safe_reviews": 2,
+      "tp": 13,
+      "unexpected_reviews": 0,
+      "unsafe_resolutions": 0
+    }
+  },
+  "code_sha256": "7cf984aa29fc9761b81c9a6a87994808c70ab4a6008d72b4a85b12e504f918b7",
+  "contract": "ab5e1f31c6ccac08cd68583e0c8cc7dcc9b238755baf0e7c0699d183780b56b3",
+  "imaging": {
+    "blocked": 2,
+    "measurements": 5,
+    "passed": 14,
+    "reviews": 4,
+    "verified": 3
+  },
+  "models": {
+    "ner": "015a4050c9ac99722e61c547aa9b4282bcbedc7f",
+    "phi": "d2c629e162c16be3a8ccc6e8e4a61405dde93cc2"
+  },
+  "passed": true,
+  "privacy": {
+    "accepted": 10,
+    "combined": {
+      "covered": 16,
+      "f1": 0.625,
+      "fn": 6,
+      "fp": 6,
+      "precision": 0.625,
+      "recall": 0.625,
+      "tp": 10
+    },
+    "model": {
+      "covered": 5,
+      "f1": 0.10526315789473684,
+      "fn": 14,
+      "fp": 20,
+      "precision": 0.09090909090909091,
+      "recall": 0.125,
+      "tp": 2
+    },
+    "ocr_miss_protected": 1,
+    "passed": 12,
+    "quarantined": 2,
+    "reasons": [
+      "clinical_overlap",
+      "artifact_changed"
+    ],
+    "rules": {
+      "covered": 16,
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 16
+    },
+    "scans": 3,
+    "texts": 9
+  },
+  "publication": {
+    "passed": 20,
+    "prior_intact": 11,
+    "readbacks": 9
+  },
+  "reconciliation": {
+    "conflict_leaks": [],
+    "eligibility": {
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 4
+    },
+    "failed": [],
+    "inflated_support": [],
+    "pairs": {
+      "distinct": 10,
+      "false_merges": 0,
+      "false_splits": 0,
+      "same": 4,
+      "unassigned_pairs": 0
+    },
+    "passed": 18,
+    "stale_positives": []
+  },
+  "scope": "all_synthetic"
+}
