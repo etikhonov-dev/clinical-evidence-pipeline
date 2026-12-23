@@ -1,75 +1,93 @@
 # Clinical evidence pipeline
 
-**Can you trace a clinical result back to its source after harmonization?** This local research project follows synthetic colorectal cancer evidence into OMOP CDM 5.4 and FHIR R4. A signed pathology result qualifies a fictional patient on January 15. A correction on January 18 removes that support while the independent diagnosis code remains. [Trace the change from R1 to R2 in DuckDB](docs/reconciliation.md) or inspect the [implementation contract](docs/implementation.md).
+**Why did registry eligibility change when the row counts stayed the same?** A pathologist amends one of two liver biopsy findings. This single-patient demo traces the correction through clinical text extraction, evidence reconciliation and publication to OMOP CDM 5.4 in DuckDB and a FHIR R4 collection.
 
-| Source | Accepted evidence | OMOP | FHIR |
-|---|---|---|---|
-| [Synthetic lab](fixtures/cea.json), revision 1, field `/value` | 9.8 ng/mL on 2025-01-11 after a seven-day shift | MEASUREMENT 1, concept 3003785, unit 8842 | [Observation obs-1](examples/bundle.json), LOINC 2039-6 |
+The [fictional registry rule](docs/reconciliation.md) requires signed positive liver pathology establishing colorectal origin. The amendment affects only part A. Insufficient tissue leaves the diagnosis unresolved.
 
-The real research workbook has 168 numeric CEA values without a declared unit. None enter this example. The synthetic source explicitly supplies the specimen, result status, dates and unit.
+| Question | R1 | R2 |
+|---|---|---|
+| What supports part A? | Positive, revision 1 | Insufficient tissue, revision 2 |
+| What supports part B? | Negative, revision 1 | Negative, revision 1 |
+| Does the patient qualify now? | Yes | No. First qualification remains in history |
+| What reaches OMOP? | One CEA measurement, one oxaliplatin exposure, zero condition rows | Same |
+| What reaches FHIR? | Seven resources including the coded Condition | Seven resources with an amended part A observation |
 
-## Inspect the release that changed the registry
+**Why zero OMOP conditions?** The independent ICD-10-CM code C78.7 remains in FHIR. Its [two OMOP targets](docs/publication.md#3-understand-the-split) are Measurement modifiers. The pipeline queues the mapping for review and preserves the pathology evidence in the audit schema.
 
-R1 and R2 each contain seven FHIR resources, one OMOP measurement and one drug exposure. A signed correction changes part A from positive to insufficient. Part B stays negative. The independent C78.7 code stays under mapping review. [Trace both parts through DuckDB and FHIR](docs/publication.md) and see why a failed replacement leaves R1 readable.
-
-After [setup](#run-it), run the [20 frozen publication challenges](fixtures/publication/v1/protocol.md) and build both releases in a fresh directory.
-
-```sh
-uv run --no-sync python -m clinical_evidence.publication_demo --out runs/publication
-```
-
-## What should extraction get right?
-
-Inspect the [12 invented inputs](fixtures/challenges/v1/inputs.json) and [expected answers](fixtures/challenges/v1/answers.json). The [scoring protocol](fixtures/challenges/v1/protocol.md) explains why a planned infusion yields zero administrations and why two cases require explicit review. Both rules and hybrid recovered all 13 linked facts and made all 12 decisions on these visible examples. [Reproduce the comparison](docs/evaluation.md) or inspect the [synthetic scorecard](examples/evaluation-v1.json). These results describe regression coverage only. On one scanned development report (0/2) and three locked held-out reports (0/10, 0 false positives), both variants abstained to review because real specimen headers went unrecognized. [Trace the DEV misses and held-out primary results](docs/evaluation.md#held-out-primary-evaluation-h1h3).
-
-Follow [one note through the typed evidence model](docs/clinical.md) to see how a suspected finding can have two reported sizes and why a treatment plan supplies no proof of administration. The graph is hand-built. [Run the rules baseline](docs/rules.md) on the same passage to recover its seven mentions and inspect the overlap policy. [Inspect the optional local NER comparison](docs/ner.md) to see how four model proposals agree with the baseline and why a high-scoring fragment of “metastasis” is withheld. [Trace the four assertions](docs/assertions.md) to see why uncertainty affects the diagnosis while the two sizes retain different times. [Build the five links](docs/relations.md) and see when specimen or measurement ownership goes to review.
-
-[Trace a scanned CEA result to its pixels](docs/ocr.md) with local Poppler and Tesseract. The synthetic scan reads 9.8 ng/mL. A separate injected decimal error produces a review and zero resolved measurements.
-
-[See what happens when OCR misses an identifier](docs/privacy.md). A synthetic scan loses every accession word from OCR. The privacy check still clears the identifying pixels and verifies the preserved CEA result. Two unsafe text controls are quarantined.
-
-[Measure a tumor mask from CT and SEG](docs/imaging.md). Fourteen synthetic cases exercise geometry, overlapping masks and privacy. A separate local check measures three existing tumor annotations in a TCIA study. Real images stay local and supply no diagnosis or registry eligibility.
-
-## Reconcile a patient journey
-
-Run the [18 frozen challenges](fixtures/reconciliation/v1/protocol.md) and compare the two internal snapshots, a stale replay and an independent positive biopsy. The demo uses unshifted synthetic dates. The [walkthrough](docs/reconciliation.md) includes the SQL to inspect the evidence behind each decision.
-
-```sh
-uv run --no-sync python -m clinical_evidence.reconciliation_demo
-```
+**Where extraction failed.** Rules alone and rules plus local NER each recovered 13/13 linked facts on 12 visible synthetic cases. Both recovered **0/10 on three held-out scans** with manually marked regions. Assigning findings to the correct specimen was a bottleneck. [Read the error analysis](docs/evaluation.md#held-out-primary-evaluation-h1h3).
 
 ## Run it
 
-From the checkout root, use Python 3.12 and uv. The first sync needs package access. The synthetic path then runs offline without a model, server, credentials or research files.
+From a fresh checkout with Python 3.12 and uv, install the locked dependencies once. The demo then runs offline without models, credentials or research data. Use a fresh output directory for each run.
 
 ```sh
 uv sync --frozen
-uv run --offline --frozen clinical-evidence demo --out runs/first
-uv run --offline --frozen python scripts/trace.py runs/first
-uv run --offline --frozen pytest -q
+uv run --offline --no-sync python -m clinical_evidence.publication_demo --out runs/publication
 ```
 
-Choose a fresh output directory for each run. To retain installed research dependencies while running the example, use `uv run --no-sync` after the optional setup in [the local checks](docs/day1.md). A successful build writes a DuckDB file, a FHIR collection and a [candidate manifest](examples/manifest.json). This single-result example stops before publication. The release demo above switches CURRENT after joint validation.
-
-Verify the two SHA-256 values in the manifest against the files as read, including whitespace. The public date policy is recorded separately as `synthetic-v1`.
+Expect 20 publication checks to pass and `CURRENT` to point to R2. The external HL7 validator is [optional](docs/publication.md#1-run-the-demonstration). Compare the two immutable demo snapshots by joining only evidence that supports the current finding in each release.
 
 ```sh
-shasum -a 256 fixtures/cea.json src/clinical_evidence/mappings.json
-cat runs/first/manifest.json
+uv run --offline --no-sync python - <<'PY'
+import duckdb
+
+for release in ("R1", "R2"):
+    path = f"runs/publication/releases/{release}/clinical.duckdb"
+    with duckdb.connect(path, read_only=True) as db:
+        print(release, db.sql("""
+            select part, state, revision, eligible, first_qualified, refuted
+            from audit.clinical_event
+            join audit.event_evidence using (event_id)
+            join audit.evidence using (evidence_id)
+            cross join audit.registry_decision
+            where kind = 'pathology' and role = 'supports'
+            order by part
+        """).fetchall())
+PY
 ```
 
-## Pathology reference labels
+The single-patient demo has one registry decision per release. Both retain January 22, 2025 as the first qualifying day (January 15 on the source clock plus seven days). In R2, both `eligible` and `refuted` are false. [Check the FHIR references and superseded evidence](docs/publication.md#2-inspect-a-pinned-release) or [test failed publication and rollback](docs/publication.md#5-exercise-the-failure-paths).
 
-The [local worksheet and annotation protocol](docs/annotation.md) guide a single reviewer through one development report and three held-out reports. The worksheet renders page images without OCR. Reference labels and traces stay private. The locked primary run on H1–H3 yielded 0/10 linked facts and 0 false positives for both variants, with all misses routed to review; see [the reviewed aggregates and error attribution](docs/evaluation.md#held-out-primary-evaluation-h1h3).
+## What runs in the release
 
-For cold vs. warm throughput, process-tree memory against the 6 GiB target, synthetic template-drift detection and peak-arrival capacity and review cost modeling, see [runtime, memory, template drift and cost](docs/operations.md).
+The [journey inputs](fixtures/reconciliation/v1/inputs.json) are synthetic. The demo runs the text rules directly. It starts with prepared OCR text and segmentation volumes for the imaging inputs. PDF rendering, DICOM processing, privacy checks and model comparisons run separately.
 
-## Walk through the code
+```mermaid
+flowchart TD
+    T["Notes and pathology revisions"] --> N["Mentions, assertions and links"]
+    S["Lab, medication record and code"] --> E["Evidence with source and revision"]
+    M["OCR text and SEG volumes"] --> E
+    N --> E
+    E --> R["Reconcile events at the cutoff"]
+    R --> P["Registry decision and mapping review"]
+    P --> D["OMOP tables and audit schema"]
+    P --> F["FHIR R4 collection"]
+    D --> V["Read back and validate both outputs"]
+    F --> V
+    V -->|Pass| A["Switch CURRENT"]
+    V -->|Fail| B["Keep previous release"]
+```
 
-1. Read [expected results](fixtures/expected.json) independently of [source input](fixtures/cea.json). The demo reads the source. Tests read the expected results.
-2. Follow [Lab → Evidence → Event](src/clinical_evidence/demo.py). A missing unit, out-of-coverage date or unsupported specimen stops processing. The fictional seven-day shift preserves intervals. The source must state that the result is final.
-3. Inspect the [reviewed codes](src/clinical_evidence/mappings.json). A LOINC code describes the test. The OMOP identifier is an integer from a particular vocabulary snapshot. A nonstandard oncology code may map to multiple domains or targets and requires review.
-4. Compare the [DuckDB schema](src/clinical_evidence/schema.sql) with the [example bundle](examples/bundle.json). Both projections consume one event. The [trace script](scripts/trace.py) prints the path from the source field to the measurement and Observation ID. Its validator also joins PERSON and OBSERVATION_PERIOD and checks the database against `bundle.json` in the run directory you supplied.
-5. Read the [negative tests](tests/test_demo.py). A tenfold result error, a broken patient reference or missing evidence must fail validation.
+- **Trace the amendment.** The [text adapter](src/clinical_evidence/journey_text.py) requires a complete interpretation for each submitted part. [Reconciliation](docs/reconciliation.md) keeps part B from revision 1. A copied note and a stale replay cannot reinstate the original part A.
+- **Trace one value.** The [lab walkthrough](docs/lab.md) follows 9.8 ng/mL from a JSON field to an OMOP measurement and a FHIR Observation. The [five reviewed mappings](src/clinical_evidence/mappings.json) cover LOINC, UCUM, RxNorm, SNOMED CT and ICD-10-CM. Free-text terminology resolution remains outside scope.
+- **Inspect a failed release.** The [publication tests](fixtures/publication/v1/protocol.md) include a tenfold CEA error and an interrupted publish. The [publisher](src/clinical_evidence/publication.py) switches the reader pointer only after validation.
 
-See [measured feasibility, data credits, reproducibility and warnings](docs/day1.md). This is a single-patient engineering demonstration. Real records are excluded from exports. It provides no production privacy, accuracy or clinical safety guarantee.
+## What the experiments establish
+
+| Question | Evidence and limits |
+|---|---|
+| Did adding NER help? | On [12 short synthetic inputs](fixtures/challenges/v1/inputs.json), the hybrid matched the rules baseline on linked facts and took about **51× as long** per document in the [recorded warm benchmark](docs/operations.md). Five passes on a 16 GiB Apple M2 give a narrow comparison. |
+| Can the extractor handle unfamiliar scans? | Neither variant predicted a link on the three [single-reviewer reports](docs/annotation.md). Recall was zero and precision undefined. All reports raised flags. A report flag cannot establish that each missed fact reached review. Four reference entries were questioned after scoring. [Later repairs](docs/evaluation.md#post-holdout-reserve-repairs-post-lock) have no new held-out estimate. |
+| What dominates cost? | In the [staffing scenarios](docs/operations.md), reviewing 65,000 reports at four minutes each takes 2.26 full-time reviewers. Review time is assumed. The composite benchmark times independent fixtures in sequence and cannot establish patient latency. |
+
+The [synthetic scorecard](examples/evaluation-day5.json) covers five suites with separate denominators. [Reproduce the scores](docs/evaluation.md) or inspect the [28 additional safety cases](fixtures/safety/v1/protocol.md). These visible regression tests provide no estimate of hospital accuracy.
+
+## Explore the extraction checks
+
+| Source | What to inspect |
+|---|---|
+| Clinical and radiology text | Follow a suspected finding and two sizes through the [typed graph](docs/clinical.md), [rules](docs/rules.md), [optional NER](docs/ner.md), [assertion scope](docs/assertions.md) and [relation linking](docs/relations.md). |
+| Scanned PDF | Trace a [decimal error to pixels](docs/ocr.md) and see how [privacy verification](docs/privacy.md) handles an accession missing from OCR. |
+| DICOM CT and SEG | Check [geometry, overlapping masks and privacy](docs/imaging.md). The local TCIA check measures existing annotations. It supplies no diagnosis or registry evidence. |
+
+Run the default tests with `uv run --offline --no-sync pytest -q`. See [optional setup and data credits](docs/day1.md) and the [implementation scope](docs/implementation.md). Real records and private review traces stay local. This prototype provides no production privacy or clinical safety guarantee.
