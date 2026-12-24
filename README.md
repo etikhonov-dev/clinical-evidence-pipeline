@@ -47,7 +47,7 @@ The single-patient [release demo](#run-it) runs the text extraction rules, recon
 | Area | Decision | Tradeoff / why it matters | Deep dive |
 |---|---|---|---|
 | **Evidence vs. events vs. exports** | Separate immutable source revisions, reconciled `clinical_event` rows, and dual OMOP/FHIR projections in one DuckDB `audit` schema; publish via staging + atomic `CURRENT` pointer switch and rollback. | Recomputing at each `as_of` cutoff is heavier than mutating rows in place, but prevents row-count drift, copy-forward resurrection, and stale replay corruption. | [reconciliation.md](docs/reconciliation.md), [publication.md](docs/publication.md) |
-| **Terminology & unit governance** | Pin exact OHDSI vocabulary editions ([mappings.json](src/clinical_evidence/publication/mappings.json)); block 1-to-many or domain-mismatched codes (`C78.7`) and missing units (e.g., 168 unitless CEA values and 29 `-999` sentinels audited in the 197-case TCIA workbook). | Trades automated row coverage for semantic fidelity—no fabricated `concept_id`s, guessed units, or inferred administrations from treatment plans. | [day1.md](docs/setup-and-provenance.md#terminology-decisions), [lab.md](docs/lab.md) |
+| **Terminology & unit governance** | Pin exact OHDSI vocabulary editions ([mappings.json](src/clinical_evidence/publication/mappings.json)) and ontology-bound [LinkML schema](schemas/linkml/clinical_evidence.yaml); block 1-to-many or domain-mismatched codes (`C78.7`) and missing units (e.g., 168 unitless CEA values and 29 `-999` sentinels audited in the 197-case TCIA workbook). | Trades automated row coverage for semantic fidelity—no fabricated `concept_id`s, guessed units, or inferred administrations from treatment plans. | [setup-and-provenance.md](docs/setup-and-provenance.md#terminology-decisions), [LinkML schema](schemas/linkml/README.md) |
 | **Clinical NLP & assertions** | Represent mentions, 6-axis ConText-inspired assertions (polarity, certainty, experiencer, temporality, intent, adequacy), and typed relations in one validated graph shared by rules and hybrid NER. | Explicit `Review` abstention lowers headline recall when templates drift, but prevents silent specimen swaps or false positives from negated/planned/family mentions. | [clinical.md](docs/clinical.md), [assertions.md](docs/assertions.md), [relations.md](docs/relations.md) |
 | **Rules vs. pretrained NER** | Run `d4data/biomedical-ner-all` as an optional proposal source merged through the same deterministic resolver and normalization layer. | Matched rules (`13/13`) on synthetic challenges at **~51× higher latency** and **13.6× higher RSS** (`526.6` vs `38.6 MiB`), isolating exactly where neural NER does (and does not) add value. | [ner.md](docs/ner.md), [operations.md](docs/operations.md) |
 | **Modality-specific privacy** | Keep raw text, pixel boxes, and shift offsets in a restricted boundary; preserve character offsets after masking; wipe full non-clinical raster bands even when OCR misses an identifier (`P10`); rebuild DICOM from allowlisted tags with one-to-one UID remapping. | Narrower template support than generic redactors, but eliminates hidden PDF text layers, private DICOM tags, and OCR-miss leakage; rules outperformed standalone `obi/deid_bert_i2b2` (`16/16` vs `5/16` covered, `0.037` vs `37 ms`). | [privacy.md](docs/privacy.md), [ocr.md](docs/ocr.md), [imaging.md](docs/imaging.md#4-verify-a-separate-synthetic-privacy-boundary) |
@@ -97,7 +97,7 @@ Both releases retain `2025-01-22` as `first_qualified` (`2025-01-15` source cloc
 | Evaluation surface | Scope | Key result | Details |
 |---|---|---|---|
 | **Frozen synthetic scorecard** | 76 cases across 5 suites (clinical text 12, privacy 12, imaging 14, reconciliation 18, publication 20) | **76/76 passed**; rules and hybrid tied `13/13` linked facts; `0` false merges/splits | [evaluation.md](docs/evaluation.md), [evaluation-post-repair.json](examples/evaluation-post-repair.json) |
-| **Real data audits (TCIA & OHDSI/FHIR)** | 197-case TCIA workbook, 21-slice CT + 82-frame SEG, 85-column OHDSI CDM 5.4 DDL, HL7 FHIR R4 validator | 3 tumor volumes (`15.484 mL` union, 0 overlap); 85/85 DDL columns matched; 0 HL7 validator errors | [day1.md](docs/setup-and-provenance.md), [imaging.md](docs/imaging.md) |
+| **Real data audits (TCIA & OHDSI/FHIR)** | 197-case TCIA workbook, 21-slice CT + 82-frame SEG, 85-column OHDSI CDM 5.4 DDL, HL7 FHIR R4 validator | 3 tumor volumes (`15.484 mL` union, 0 overlap); 85/85 DDL columns matched; 0 HL7 validator errors | [setup-and-provenance.md](docs/setup-and-provenance.md), [imaging.md](docs/imaging.md) |
 | **Held-out real pathology (`H1–H3`)** | 3 unseen TCGA-COAD scanned PDFs (6 manually marked regions, 10 gold facts, frozen pre-lock) | **0/10 recall, 0 FP** for both rules & hybrid; **3/3 reports raised review flags** (39 reviews) | [evaluation.md](docs/evaluation.md#held-out-primary-evaluation-h1h3) |
 | **Post-holdout repairs (`specimen-v3`)** | 24 newly frozen synthetic repair cases (`RPR01–RPR24`) + 28 safety regressions + 6 OCR-rendered PDFs | Baseline `7/24` → **`24/24`** (rules & hybrid); fixed silent `"Hepatic flexure"` → `liver` bug; locked `H1–H3` untouched | [evaluation.md](docs/evaluation.md#post-holdout-reserve-repairs-post-lock), [safety protocol](fixtures/safety/v1/protocol.md) |
 | **Template drift monitor (`drift v2`)** | 6 baseline vs. 13 drifted templates across pathology, OCR lab, JSON lab, and workbook headers | **19/19 passed**; `drift_detected: true` (all 3 alerts fired); **0 silent corruptions** | [operations.md](docs/operations.md#template-drift-detection), [drift-v2.json](examples/drift-v2.json) |
@@ -137,14 +137,32 @@ Measured on Apple M2 (8 cores, 16 GiB RAM, Python 3.12) across isolated child pr
 
 ---
 
+## Repository layout
+
+```text
+src/clinical_evidence/
+├── extraction/      # Typed clinical graph, rules, optional NER, 6-axis assertions, relation linking
+├── modalities/      # Scanned PDF OCR alignment, decimal safety, DICOM CT/SEG geometry & volumes
+├── privacy/         # Text/PDF/DICOM de-identification and optional OBI PHI comparison
+├── reconciliation/  # Multi-source evidence ledger, amendment chains, registry history
+├── publication/     # OHDSI vocabulary mappings, OMOP CDM 5.4 + FHIR R4 projection, atomic CURRENT release
+├── evaluation/      # Annotation freeze, locked scoring, cold/warm benchmarks, drift monitor, cost model
+└── demos/           # Offline CLI demos and synthetic fixture generators
+schemas/linkml/      # Declarative LinkML biomarker & pathology schema with ontology bindings
+fixtures/            # Checksummed & frozen synthetic evaluation suites (see fixtures/README.md)
+docs/                # Architecture contract, subsystem walkthroughs, error analysis, and operations
+```
+
+---
+
 ## Documentation map
 
 | Pillar | Guides |
 |---|---|
-| **Architecture & setup** | [System contract & boundaries](docs/architecture.md) · [Setup, prerequisites, real data provenance & OHDSI vocabulary](docs/setup-and-provenance.md) · [Single-lab walkthrough](docs/lab.md) |
+| **Architecture & setup** | [Architecture & system contract](docs/architecture.md) · [Setup, prerequisites, real data provenance & OHDSI vocabulary](docs/setup-and-provenance.md) · [Single-lab walkthrough](docs/lab.md) · [Fixture suite index](fixtures/README.md) |
 | **Clinical NLP & extraction** | [Typed clinical graph](docs/clinical.md) · [Rules recognizer](docs/rules.md) · [Optional pretrained NER](docs/ner.md) · [Assertion scope (ConText)](docs/assertions.md) · [Relation & specimen linking](docs/relations.md) |
 | **Modalities & privacy** | [Scanned PDF OCR & decimal safety](docs/ocr.md) · [Text/PDF privacy & OBI PHI comparison](docs/privacy.md) · [DICOM CT/SEG geometry & privacy](docs/imaging.md) |
-| **Harmonization & publication** | [Amendment reconciliation & registry history](docs/reconciliation.md) · [OMOP CDM 5.4 / FHIR R4 publication, audit & rollback](docs/publication.md) |
+| **Harmonization, LinkML & publication** | [LinkML ontology-bound schema](schemas/linkml/README.md) · [Amendment reconciliation & registry history](docs/reconciliation.md) · [OMOP CDM 5.4 / FHIR R4 publication, audit & rollback](docs/publication.md) |
 | **Evaluation & operations** | [Pathology annotation SOP](docs/annotation.md) · [Evaluation suites, H1–H3 error analysis & repairs](docs/evaluation.md) · [Benchmarks, template drift & capacity/cost model](docs/operations.md) |
 
 ---
