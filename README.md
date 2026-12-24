@@ -1,5 +1,9 @@
 # Clinical Evidence Pipeline
 
+[![CI](https://github.com/etikhonov-dev/clinical-evidence-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/etikhonov-dev/clinical-evidence-pipeline/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB.svg)](pyproject.toml)
+
 A local, offline-reproducible multimodal clinical pipeline that ingests **structured EHR records, clinical/pathology text, scanned PDFs, and DICOM CT/SEG studies**, applies modality-specific de-identification and evidence reconciliation, and publishes versioned, jointly validated **OMOP CDM 5.4** (DuckDB) and **FHIR R4** releases.
 
 ---

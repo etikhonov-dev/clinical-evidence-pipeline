@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install locked core dependencies
+        run: uv sync --frozen
+
+      - name: Lint with Ruff
+        run: uv run --offline --no-sync ruff check src/ tests/ scripts/
+
+      - name: Verify LinkML schema and repository conformance
+        run: uv run --offline --no-sync python scripts/validate_linkml.py
+
+      - name: Run offline publication demo
+        run: uv run --offline --no-sync python -m clinical_evidence.demos.publication_demo --out /tmp/ci-publication
+
+      - name: Run offline test suite
+        run: uv run --offline --no-sync pytest -q
