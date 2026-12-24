@@ -18,7 +18,7 @@ uv run --no-sync pytest -q tests/test_imaging*.py
 
 The synthetic run should report 14 passes, comprising five measurement cases,
 four reviews, three verified transformations and two blocked studies. The
-local comparison test skips unless you supply the [Day 1 pair](day1.md#inputs-and-provenance).
+local comparison test skips unless you supply the [Day 1 pair](setup-and-provenance.md#inputs-and-provenance).
 To include that test and inspect only the local aggregate, run
 
 ```sh
@@ -119,7 +119,7 @@ It says nothing about the clinical accuracy of the contours. Segment 5 is
 especially sensitive to the 7.5 mm through-plane sampling. The model stores
 the source handle, revision, extractor version, derived origin, grid and frame
 references. Clinical dates and availability require a separate source manifest.
-Data credit and acquisition details are in [Day 1](day1.md#inputs-and-provenance).
+Data credit and acquisition details are in [Day 1](setup-and-provenance.md#inputs-and-provenance).
 
 ## 4. Verify a separate synthetic privacy boundary
 

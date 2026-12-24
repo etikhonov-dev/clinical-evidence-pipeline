@@ -1,6 +1,6 @@
 # Follow a CEA result back to its pixels
 
-Run from the checkout root after [setup](day1.md#prerequisites). Poppler supplies `pdftoppm` and `pdftotext`. Tesseract needs English data. No new Python dependencies are required.
+Run from the checkout root after [setup](setup-and-provenance.md#prerequisites). Poppler supplies `pdftoppm` and `pdftotext`. Tesseract needs English data. No new Python dependencies are required.
 
 ```sh
 .venv/bin/python -m clinical_evidence.demos.ocr_demo

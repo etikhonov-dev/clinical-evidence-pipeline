@@ -1,6 +1,6 @@
 # Which errors would change a clinical decision?
 
-The [Day 5 synthetic scorecard](../examples/evaluation-day5.json) reproduces
+The [Day 5 synthetic scorecard](../examples/evaluation-post-repair.json) reproduces
 the [original results](../examples/evaluation-v1.json) with only the package
 fingerprint changed. The [Day 5 safety regressions](../fixtures/safety/v1/protocol.md)
 are separate from both scorecards. Both
@@ -30,7 +30,7 @@ OCR executable or research data.
 .venv/bin/python -m clinical_evidence.demos.evaluation_demo synthetic --clinical-only --out runs/rules
 ```
 
-For all five suites, install the [optional dependencies and system tools](day1.md#prerequisites),
+For all five suites, install the [optional dependencies and system tools](setup-and-provenance.md#prerequisites),
 including Poppler and English Tesseract. Use the pinned [clinical NER](ner.md)
 and [PHI](privacy.md#optional-offline-phi-comparison) checkpoints for the paired
 run below. Omit either flag to omit that model comparison. A requested model
@@ -44,7 +44,7 @@ cat runs/paired/scores.json
 ```
 
 The runner records scope, code fingerprint, model revisions and scoring pin.
-The [saved example](../examples/evaluation-day5.json) records the source snapshot
+The [saved example](../examples/evaluation-post-repair.json) records the source snapshot
 used here. Later source changes will change the fingerprint. An unsuccessful
 suite returns a nonzero exit. If a legacy suite aborts, its failure class replaces
 the count because partial results are unavailable.

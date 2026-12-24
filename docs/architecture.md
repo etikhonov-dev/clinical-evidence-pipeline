@@ -1,4 +1,4 @@
-# Implementation contract · 0.1
+# Architecture & system contract
 
 **Question.** When did evidence for a colorectal cancer registry first qualify, and how should a later pathology correction change the answer? The registry requires signed positive liver pathology establishing colorectal origin. This local research definition makes no clinical diagnosis.
 
@@ -32,14 +32,13 @@ Keep real inputs outside Git. Only publish synthetic fixtures and reviewed aggre
 
 ## Oncology mapping constraint
 
-In this fixture, retain ICD-10-CM C78.7 as source evidence under review in both releases. Neither C78.7 nor SNOMED CT 94381002 supplies a standard Condition target in the [reviewed snapshot](day1.md#terminology-decisions). Both lead to Measurement modifiers. Expect zero CONDITION_OCCURRENCE rows from these codes. A primary diagnosis needs independent evidence and a reviewed Condition mapping.
+In this fixture, retain ICD-10-CM C78.7 as source evidence under review in both releases. Neither C78.7 nor SNOMED CT 94381002 supplies a standard Condition target in the [reviewed snapshot](setup-and-provenance.md#terminology-decisions). Both lead to Measurement modifiers. Expect zero CONDITION_OCCURRENCE rows from these codes. A primary diagnosis needs independent evidence and a reviewed Condition mapping.
 
-## Observable outcomes
+## Verified pipeline capabilities
 
-* Day 1. Query a single synthetic serum CEA through PERSON, OBSERVATION_PERIOD and MEASUREMENT and resolve Patient and Observation to the same evidence. Check missing units, out-of-coverage dates and references. Report access gaps.
-* Day 2. Compare rules with pretrained NER plus rules. Test assertion scope and OCR decimal errors. Freeze labels and an adversarial set before adjusting rules or pipeline settings. Block a planted unsafe input and accept its safe control.
-* Day 3. Add CONDITION_OCCURRENCE, DRUG_EXPOSURE, Condition, DiagnosticReport and MedicationAdministration where supported. R1 qualifies. R2 loses support from part A only. Preserve coded evidence and part B. Insufficient tissue leaves disease unresolved. A second independent positive specimen preserves eligibility in a separate case. Test replay and failed publication.
-* Day 4. At least 12 distinct synthetic challenges. Separate real and synthetic counts, precision, recall, abstentions, false merges and downstream errors. Compare cold and warm time, CPU, throughput and process-tree memory to a 6 GiB default target. Trigger template drift. Model peak arrivals, utilization, hardware and review costs with explicit assumptions. Reserve four hours for repairs or a sanitized local LLM specimen-linking comparison. Stop setup after 45 minutes.
-* Day 5. Freeze features. Reproduce in a clean environment. Review a release diff, reproducible query, limitations and failures from the README. Preserve four hours for defects.
+* **Structured lab to OMOP/FHIR:** Query a synthetic serum CEA through `PERSON`, `OBSERVATION_PERIOD`, and `MEASUREMENT` and resolve FHIR `Patient` and `Observation` to the same evidence; reject missing units, out-of-coverage dates, and broken references.
+* **Clinical NLP, OCR & privacy:** Compare rules against pretrained NER + rules, verify 6-axis assertion scope and OCR decimal safety, freeze labels before running predictions, and block unsafe text/PDF/DICOM inputs.
+* **Reconciliation & atomic publication:** Project `CONDITION_OCCURRENCE`, `DRUG_EXPOSURE`, `Condition`, `DiagnosticReport`, and `MedicationAdministration` where supported; trace `R1 -> R2` amended liver biopsy while preserving history and part B; verify replay idempotence and rollback.
+* **Evaluation, drift & economics:** Separate synthetic and real-report metrics, lock primary holdout runs, detect template drift with zero silent corruptions, benchmark cold/warm runtime and process-tree RSS against a 6 GiB target, and model peak arrivals and human review costs.
 
 No server, distributed queue, broad oncology coverage, full vocabulary redistribution, model fine-tuning or autonomous real-data release. Structural validation alone cannot establish semantic accuracy.

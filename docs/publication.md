@@ -27,7 +27,7 @@ uv run --no-sync python -m clinical_evidence.demos.publication_demo --out runs/p
 ```
 
 Omit `--out` for the regression suite alone. With the
-[Day 1 CLI and package cache](day1.md#verify-the-local-checks), add
+[Day 1 CLI and package cache](setup-and-provenance.md#verify-the-local-checks), add
 `--hl7 .local` to a run with a fresh `--out`. Override `JAVA21` with an
 absolute Java 21 path outside the tested Homebrew setup. This makes the
 pinned HL7 validator an additional mandatory gate on both demo releases.
@@ -120,7 +120,7 @@ Use [the schema check](../scripts/check_schema.py) with the pinned OHDSI DDL
 to compare 85 columns across five CDM tables. These are a subset of the CDM.
 The separate audit schema records events, evidence, links, mapping decisions,
 reviews, both projection dispositions and registry state. See the
-[reviewed vocabulary](day1.md#terminology-decisions) and
+[reviewed vocabulary](setup-and-provenance.md#terminology-decisions) and
 [OHDSI drug provenance types](https://ohdsi.github.io/ETL-LambdaBuilder/JMDC/JMDC_Drug_Exposure.html).
 For an existing Day 1 cache, add the public type response before requiring
 the expanded check. The live vocabulary versions matched the Day 1 cache

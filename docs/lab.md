@@ -16,7 +16,7 @@ uv run --offline --no-sync python scripts/trace.py runs/first
 uv run --offline --no-sync pytest -q
 ```
 
-Choose a fresh output directory for each run. To retain installed research dependencies while running the example, use `uv run --no-sync` after the optional setup in [the local checks](day1.md). A successful build writes a DuckDB file, a FHIR collection and a [candidate manifest](../examples/manifest.json). This single-result example stops before publication. The [release demo](../README.md#run-it) switches CURRENT after joint validation.
+Choose a fresh output directory for each run. To retain installed research dependencies while running the example, use `uv run --no-sync` after the optional setup in [the local checks](setup-and-provenance.md). A successful build writes a DuckDB file, a FHIR collection and a [candidate manifest](../examples/manifest.json). This single-result example stops before publication. The [release demo](../README.md#run-it) switches CURRENT after joint validation.
 
 Verify the two SHA-256 values in the manifest against the files as read, including whitespace. The public date policy is recorded separately as `synthetic-v1`.
 
@@ -33,4 +33,4 @@ cat runs/first/manifest.json
 4. Compare the [DuckDB schema](../src/clinical_evidence/publication/schema.sql) with the [example bundle](../examples/bundle.json). Both projections consume one event. The [trace script](../scripts/trace.py) prints the path from the source field to the measurement and Observation ID. Its validator also joins PERSON and OBSERVATION_PERIOD and checks the database against `bundle.json` in the run directory you supplied.
 5. Read the [negative tests](../tests/test_demo.py). A tenfold result error, a broken patient reference or missing evidence must fail validation.
 
-See [measured feasibility, data credits, reproducibility and warnings](day1.md). This is a single-patient engineering demonstration. Real records are excluded from exports. It provides no production privacy, accuracy or clinical safety guarantee.
+See [measured feasibility, data credits, reproducibility and warnings](setup-and-provenance.md). This is a single-patient engineering demonstration. Real records are excluded from exports. It provides no production privacy, accuracy or clinical safety guarantee.
