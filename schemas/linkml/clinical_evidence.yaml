@@ -1,0 +1,340 @@
+id: https://w3id.org/clinical-evidence-pipeline/schema
+name: clinical_evidence
+title: Clinical Evidence & Biomarker Harmonization Model
+description: >-
+  Declarative LinkML conceptual schema for colorectal cancer biomarker
+  measurements, pathology manifestations, terminology mapping governance,
+  and FAIR evidence provenance. Mirrors the runtime Pydantic models,
+  OHDSI OMOP CDM 5.4 mappings, and FHIR R4 projections.
+version: 0.1.0
+license: https://creativecommons.org/licenses/by/4.0/
+default_prefix: cep
+default_range: string
+
+imports:
+  - linkml:types
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  cep: https://w3id.org/clinical-evidence-pipeline/
+  LOINC: https://loinc.org/
+  UCUM: http://unitsofmeasure.org/
+  SNOMEDCT: http://snomed.info/id/
+  ICD10CM: http://purl.bioontology.org/ontology/ICD10CM/
+  RXNORM: http://purl.bioontology.org/ontology/RXNORM/
+  NCIT: http://purl.obolibrary.org/obo/NCIT_
+  MONDO: http://purl.obolibrary.org/obo/MONDO_
+  UBERON: http://purl.obolibrary.org/obo/UBERON_
+  OMOP: https://athena.ohdsi.org/search-terms/terms/
+  PROV: http://www.w3.org/ns/prov#
+
+classes:
+  BiomarkerMeasurement:
+    description: >-
+      A quantitative laboratory biomarker observation with explicit specimen,
+      standardized assay code, explicit unit, provenance dates, and coverage
+      bounds. Sentinel values (such as -999) and unitless numbers are rejected.
+    exact_mappings:
+      - NCIT:C16342
+    slots:
+      - record_id
+      - patient_id
+      - issuer
+      - origin
+      - status
+      - specimen
+      - loinc_code
+      - numeric_value
+      - unit
+      - collected_date
+      - issued_date
+      - available_date
+      - coverage_start
+      - coverage_end
+      - locator
+
+  PathologyManifestation:
+    description: >-
+      A specimen-scoped pathology finding with explicit assertion status and
+      provenance locator, reconciled across report revisions without overwriting
+      historical evidence.
+    exact_mappings:
+      - NCIT:C17610
+    slots:
+      - event_id
+      - specimen_part
+      - anatomy_site
+      - finding
+      - assertion_state
+      - revision
+      - locator
+      - registry_eligible
+
+  TerminologyMapping:
+    description: >-
+      A version-pinned mapping from a source clinical terminology code to
+      OHDSI OMOP standard concept targets with explicit review disposition.
+    exact_mappings:
+      - PROV:Entity
+    slots:
+      - source_system
+      - vocabulary_edition
+      - source_code
+      - source_concept_id
+      - target_domain
+      - target_concept_ids
+      - mapping_disposition
+
+  EvidenceProvenance:
+    description: >-
+      FAIR lineage record connecting a normalized clinical event to its
+      immutable source revision, extractor, character or pixel locator, and
+      release snapshot.
+    exact_mappings:
+      - PROV:Entity
+    slots:
+      - evidence_id
+      - source_document_id
+      - revision
+      - origin
+      - locator
+      - release_id
+
+slots:
+  record_id:
+    identifier: true
+    required: true
+    description: Local source record identifier within the cohort namespace.
+  event_id:
+    identifier: true
+    required: true
+    description: Stable patient-local clinical event key across revisions.
+  evidence_id:
+    identifier: true
+    required: true
+    description: Immutable identifier for one source evidence claim.
+  patient_id:
+    required: true
+    description: Pseudonymized cohort patient identifier.
+  issuer:
+    required: true
+    description: Assigning authority or clinical source system namespace.
+  source_document_id:
+    required: true
+    exact_mappings:
+      - PROV:wasDerivedFrom
+    description: Opaque source report or record identifier.
+  origin:
+    range: DataOriginEnum
+    required: true
+    description: Provenance class distinguishing synthetic, observed, and derived data.
+  status:
+    range: ResultStatusEnum
+    required: true
+    description: Clinical reporting status declared by the source.
+  specimen:
+    range: SpecimenTypeEnum
+    required: true
+    description: Biological specimen sampled for the assay or biopsy.
+  loinc_code:
+    required: true
+    pattern: "^[0-9]{1,5}-[0-9]$"
+    exact_mappings:
+      - LOINC:2039-6
+    description: Standardized LOINC assay code (for example 2039-6 for serum/plasma CEA).
+  numeric_value:
+    range: decimal
+    required: true
+    minimum_value: 0
+    description: Non-negative finite quantitative biomarker value.
+  unit:
+    required: true
+    pattern: "^(ng/mL|mm|cm)$"
+    exact_mappings:
+      - UCUM:ng/mL
+    description: Explicit UCUM unit string required before numeric release.
+  collected_date:
+    range: date
+    required: true
+    pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    description: Calendar date of specimen collection (YYYY-MM-DD).
+  issued_date:
+    range: date
+    required: true
+    pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    description: Calendar date the clinical report or lab result was signed/issued.
+  available_date:
+    range: date
+    required: true
+    pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    description: First calendar date the revision became available on the source clock.
+  coverage_start:
+    range: date
+    required: true
+    pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    description: Start date of documented patient observation coverage.
+  coverage_end:
+    range: date
+    required: true
+    pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    description: End date of documented patient observation coverage.
+  specimen_part:
+    required: true
+    pattern: "^(unmarked|[A-Z]|[1-9]|1[0-9]|2[0-6])$"
+    description: Printed pathology specimen part label or unmarked.
+  anatomy_site:
+    range: SpecimenTypeEnum
+    required: true
+    description: Normalized anatomical site of the specimen or finding.
+  finding:
+    range: PathologyFindingEnum
+    required: true
+    description: Normalized oncology pathology manifestation category.
+  assertion_state:
+    range: AssertionStateEnum
+    required: true
+    description: Curated assertion polarity, certainty, or adequacy state.
+  revision:
+    range: integer
+    required: true
+    minimum_value: 1
+    description: Monotonic source report revision number.
+  locator:
+    required: true
+    description: Sanitized field path, character span, pixel box, or DICOM frame locator.
+  registry_eligible:
+    range: boolean
+    required: true
+    description: Registry eligibility evaluated at the release cutoff.
+  release_id:
+    required: true
+    pattern: "^R[1-9][0-9]{0,8}$"
+    description: Immutable publication release identifier (for example R1 or R2).
+  source_system:
+    range: TerminologySystemEnum
+    required: true
+    description: Source controlled vocabulary or code system.
+  vocabulary_edition:
+    required: true
+    description: Pinned source vocabulary release or edition string.
+  source_code:
+    required: true
+    description: Code string in the source vocabulary.
+  source_concept_id:
+    range: integer
+    required: true
+    minimum_value: 1
+    exact_mappings:
+      - OMOP:concept_id
+    description: OHDSI OMOP concept_id for the source code in the pinned snapshot.
+  target_domain:
+    range: OmopDomainEnum
+    required: true
+    description: Target OHDSI OMOP domain for the mapped concept(s).
+  target_concept_ids:
+    range: integer
+    required: true
+    multivalued: true
+    minimum_value: 1
+    description: One or more standard OHDSI OMOP target concept_ids.
+  mapping_disposition:
+    range: MappingDispositionEnum
+    required: true
+    description: Governance status controlling whether the mapping projects automatically or queues for review.
+
+enums:
+  DataOriginEnum:
+    permissible_values:
+      synthetic:
+        description: Constructed synthetic fixture data.
+      observed:
+        description: Directly observed clinical source record.
+      derived:
+        description: Computed measurement derived from primary data (such as SEG volume).
+
+  ResultStatusEnum:
+    permissible_values:
+      final:
+        description: Signed final clinical result.
+      amended:
+        description: Signed post-final correction superseding an earlier revision.
+      preliminary:
+        description: Unfinalized result withheld from automated publication.
+
+  SpecimenTypeEnum:
+    permissible_values:
+      serum:
+        meaning: UBERON:0001977
+      plasma:
+        meaning: UBERON:0001969
+      liver:
+        meaning: UBERON:0002107
+      bowel:
+        meaning: UBERON:0000160
+      node:
+        meaning: UBERON:0000029
+      margin:
+        meaning: NCIT:C25563
+
+  PathologyFindingEnum:
+    permissible_values:
+      carcinoma:
+        meaning: MONDO:0004993
+      colorectal_liver_metastasis:
+        meaning: MONDO:0005575
+      nodal_spread:
+        meaning: NCIT:C35869
+      margin_involvement:
+        meaning: NCIT:C48620
+
+  AssertionStateEnum:
+    permissible_values:
+      positive:
+        meaning: NCIT:C25626
+      negative:
+        meaning: NCIT:C48190
+      present:
+        meaning: NCIT:C25626
+      absent:
+        meaning: NCIT:C48190
+      uncertain:
+        meaning: NCIT:C47944
+      insufficient:
+        meaning: NCIT:C63536
+      reviewer_unclear:
+        description: Ambiguous or illegible source evidence excluded from definite scoring.
+
+  TerminologySystemEnum:
+    permissible_values:
+      LOINC:
+        description: Logical Observation Identifiers Names and Codes.
+      UCUM:
+        description: Unified Code for Units of Measure.
+      RxNorm:
+        description: Normalized names for clinical drugs.
+      SNOMED:
+        description: SNOMED Clinical Terms.
+      ICD10CM:
+        description: International Classification of Diseases, 10th Revision, Clinical Modification.
+
+  OmopDomainEnum:
+    permissible_values:
+      Measurement:
+        description: OHDSI OMOP Measurement domain.
+      Unit:
+        description: OHDSI OMOP Unit domain.
+      Drug:
+        description: OHDSI OMOP Drug domain.
+      Condition:
+        description: OHDSI OMOP Condition domain.
+
+  MappingDispositionEnum:
+    permissible_values:
+      standard:
+        description: Single standard target approved for automated projection.
+      review_modifier_context:
+        description: Maps to a Measurement modifier requiring clinical context review.
+      review_multiple_targets:
+        description: Non-standard code fans out to multiple standard targets (for example ICD-10-CM C78.7) and must queue for review.
+      unresolved:
+        description: No approved standard mapping available in the pinned snapshot.
