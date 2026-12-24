@@ -12,7 +12,7 @@ pydicom and NumPy. After setup the commands run offline.
 ```sh
 uv sync --frozen --extra probes
 (cd fixtures/imaging/v1 && shasum -a 256 -c SHA256SUMS)
-uv run --no-sync python -m clinical_evidence.imaging_demo
+uv run --no-sync python -m clinical_evidence.demos.imaging_demo
 uv run --no-sync pytest -q tests/test_imaging*.py
 ```
 
@@ -23,7 +23,7 @@ To include that test and inspect only the local aggregate, run
 
 ```sh
 TEST_DICOM_DIR="$PWD/.local" uv run --no-sync pytest -q tests/test_imaging*.py
-uv run --no-sync python -m clinical_evidence.imaging_demo --local .local
+uv run --no-sync python -m clinical_evidence.demos.imaging_demo --local .local
 ```
 
 Use only the trusted, previously selected archives. The reader opens DICOM
@@ -40,7 +40,7 @@ Start with the [recipe](../fixtures/imaging/v1/inputs.json),
 [hand calculations](../fixtures/imaging/v1/answers.json) and
 [protocol](../fixtures/imaging/v1/protocol.md). The runner pins the manifest,
 checks the bytes, and makes all predictions before parsing the answers.
-The [renderer](../src/clinical_evidence/imaging_fixture.py) makes small
+The [renderer](../src/clinical_evidence/demos/imaging_fixture.py) makes small
 Part 10 objects for the supported fields. They are incomplete clinical IODs.
 These public regression cases cannot estimate performance on unseen data.
 
@@ -54,7 +54,7 @@ These public regression cases cannot estimate performance on unseen data.
 
 ## 2. Establish what every frame means
 
-Follow [geometry and measure](../src/clinical_evidence/imaging.py). First check
+Follow [geometry and measure](../src/clinical_evidence/modalities/imaging.py). First check
 patient and issuer within the supplied pair, study, distinct series, frame of
 reference, SOP classes, instance IDs and file meta. This checks internal
 consistency only. Cross-source patient matching still needs a trusted crosswalk.
@@ -123,7 +123,7 @@ Data credit and acquisition details are in [Day 1](day1.md#inputs-and-provenance
 
 ## 4. Verify a separate synthetic privacy boundary
 
-The [privacy exercise](../src/clinical_evidence/imaging_privacy.py) accepts
+The [privacy exercise](../src/clinical_evidence/privacy/imaging_privacy.py) accepts
 only two exact sets of synthetic bytes, pinned with the locked pydicom writer.
 It rebuilds objects from allowed fields, drops private data, nested descriptions,
 icons and overlays, applies the demo's seven-day shift and replaces identifiers.

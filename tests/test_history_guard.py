@@ -2,9 +2,9 @@ from datetime import date
 
 import pytest
 
-from clinical_evidence.journey_store import write
-from clinical_evidence.reconcile import history
-from clinical_evidence.reconciliation_demo import journey, load_inputs
+from clinical_evidence.demos.reconciliation_demo import journey, load_inputs
+from clinical_evidence.reconciliation.journey_store import write
+from clinical_evidence.reconciliation.reconcile import history
 
 
 @pytest.mark.parametrize(
@@ -60,7 +60,7 @@ def test_same_day_replacement_never_supported_at_daily_resolution():
 
 
 def test_review_does_not_authorize_stale_part(tmp_path):
-    from clinical_evidence.journey import Review
+    from clinical_evidence.reconciliation.journey import Review
 
     snapshots = journey()
     first, second = snapshots["R1"], snapshots["R2"]

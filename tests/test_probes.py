@@ -1,6 +1,6 @@
 import pytest
 
-from clinical_evidence.probes import summarize
+from clinical_evidence.evaluation.probes import summarize
 
 
 def test_missing_values_never_become_numeric_results():

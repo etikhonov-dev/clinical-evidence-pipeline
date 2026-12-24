@@ -27,7 +27,7 @@ installation](../README.md#run-it), this first command needs no external model,
 OCR executable or research data.
 
 ```sh
-.venv/bin/python -m clinical_evidence.evaluation_demo synthetic --clinical-only --out runs/rules
+.venv/bin/python -m clinical_evidence.demos.evaluation_demo synthetic --clinical-only --out runs/rules
 ```
 
 For all five suites, install the [optional dependencies and system tools](day1.md#prerequisites),
@@ -38,7 +38,7 @@ that cannot load stops the run.
 
 ```sh
 export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
-.venv/bin/python -m clinical_evidence.evaluation_demo synthetic \
+.venv/bin/python -m clinical_evidence.demos.evaluation_demo synthetic \
   --ner .local/ner --phi .local/deid-v1 --out runs/paired
 cat runs/paired/scores.json
 ```
@@ -61,10 +61,10 @@ the count because partial results are unavailable.
    files against [the answers](../fixtures/challenges/v1/answers.json). An empty
    positive-part list is correct. The fact must still say insufficient. A
    negative assertion would leave the decision correct and fail the case.
-   The [adapter](../src/clinical_evidence/evaluation_adapter.py) receives the
+   The [adapter](../src/clinical_evidence/evaluation/evaluation_adapter.py) receives the
    text, source kind and optional structured record. The harness joins IDs and
    saves predictions and separate traces before parsing answers.
-3. **Check both denominators.** The [scorer](../src/clinical_evidence/evaluation.py)
+3. **Check both denominators.** The [scorer](../src/clinical_evidence/evaluation/evaluation.py)
    sums exact matches, extras and misses within source. Precision divides
    matches by predictions, recall by reference facts. F1 divides twice the
    matches by twice the matches plus extras and misses. Zero denominators yield
@@ -88,13 +88,13 @@ the environment offline. The following development command verifies the
 combined worksheet snapshot locally and processes the DEV PDF alone.
 
 ```sh
-.venv/bin/python -m clinical_evidence.evaluation_demo dev
+.venv/bin/python -m clinical_evidence.demos.evaluation_demo dev
 ```
 
 Inspect the new private development directory under `.local/evaluation-v1`.
 Start with `scores.json`, then `discrepancies.json` and the page trace. Each
 variant receives the same OCR objects from a single 300 dpi grayscale English
-pass with page segmentation mode 6. The [worker](../src/clinical_evidence/evaluation_pathology.py)
+pass with page segmentation mode 6. The [worker](../src/clinical_evidence/evaluation/evaluation_pathology.py)
 receives PDF bytes, rectangles and an engine. The separation is an in-process
 interface. Use a trusted local machine. The trace contains sensitive OCR words,
 positions, warnings and linked graphs. Directory mode is 0700 and file mode
@@ -152,7 +152,7 @@ private. The original worksheet, scorer and predictions remain intact.
 **Rendering.** Both runs had identical OCR words and boxes. Poppler returned
 a raster with a stream-length warning. A separate local comparison found
 ink in every OCR box and localized the reported offsets to character maps.
-That check cannot establish transcription quality. The [OCR adapter](../src/clinical_evidence/ocr.py)
+That check cannot establish transcription quality. The [OCR adapter](../src/clinical_evidence/modalities/ocr.py)
 retains a warning flag and a closed category, discards diagnostic text and
 makes no safety inference about the affected objects. Mixed or unfamiliar
 messages become `unknown`. Existing privacy and numeric gates still see the
@@ -165,8 +165,8 @@ outside the 76 synthetic challenges.
 
 | Cases | What to inspect |
 |---|---|
-| D01–D08 | [Header recognition](../src/clinical_evidence/rules.py) accepts supported colon subsites, procedure-first headers and a single wrapped line. Source offsets stay unchanged. |
-| D09–D16 | [Nodal composition](../src/clinical_evidence/pathology_context.py) consumes the generic disease mention once and lets the assertion engine distinguish absence, uncertainty and inadequate tissue. |
+| D01–D08 | [Header recognition](../src/clinical_evidence/extraction/rules.py) accepts supported colon subsites, procedure-first headers and a single wrapped line. Source offsets stay unchanged. |
+| D09–D16 | [Nodal composition](../src/clinical_evidence/extraction/pathology_context.py) consumes the generic disease mention once and lets the assertion engine distinguish absence, uncertainty and inadequate tissue. |
 | D17–D24 | [Ownership tests](../tests/test_development.py) distinguish origin from specimen, stop inheritance at damaged markers, and require evidence for each parent. |
 
 For example, “Colon resection: No lymph node metastasis.” has an unmarked
@@ -304,8 +304,8 @@ through OCR), while all 76 synthetic evaluation cases, 24 development cases and
 
 | Cases | What changed | Safety boundary preserved |
 |---|---|---|
-| RPR01–RPR08 | [Header recognition (`specimen-v3`)](../src/clinical_evidence/rules.py), [lexicon](../src/clinical_evidence/lexicon.py) and [NER normalization](../src/clinical_evidence/normalization.py) support colorectal subsites (`cecum`, `hepatic flexure`, `splenic flexure`, `rectosigmoid junction`), same-organ bowel coordination with benign surgical attachments (`terminal ileum`, `appendix`, `omentum`) and unambiguous colorectal/hepatic procedures (`hemicolectomy`, `low anterior resection`, `sigmoidectomy`, `partial hepatectomy`, `right hepatic lobectomy`, `wedge resection`). | `"hepatic flexure"` never emits a `liver` mention in `rules` or `hybrid`. |
-| RPR09–RPR16 | [Nodal and margin composition](../src/clinical_evidence/pathology_context.py) parses spelled-out counts `21–99` (hyphenated or space-separated), anatomical regional node modifiers (`pericolic`, `mesenteric`, `ileocolic`), single-count negative/positive node statements (`total >= 1`) and `tumor`/`malignancy` within pathology margin and nodal predicates only. | Generic note/radiology lexicons stay unchanged; `0` totals still route to review. |
+| RPR01–RPR08 | [Header recognition (`specimen-v3`)](../src/clinical_evidence/extraction/rules.py), [lexicon](../src/clinical_evidence/extraction/lexicon.py) and [NER normalization](../src/clinical_evidence/extraction/normalization.py) support colorectal subsites (`cecum`, `hepatic flexure`, `splenic flexure`, `rectosigmoid junction`), same-organ bowel coordination with benign surgical attachments (`terminal ileum`, `appendix`, `omentum`) and unambiguous colorectal/hepatic procedures (`hemicolectomy`, `low anterior resection`, `sigmoidectomy`, `partial hepatectomy`, `right hepatic lobectomy`, `wedge resection`). | `"hepatic flexure"` never emits a `liver` mention in `rules` or `hybrid`. |
+| RPR09–RPR16 | [Nodal and margin composition](../src/clinical_evidence/extraction/pathology_context.py) parses spelled-out counts `21–99` (hyphenated or space-separated), anatomical regional node modifiers (`pericolic`, `mesenteric`, `ileocolic`), single-count negative/positive node statements (`total >= 1`) and `tumor`/`malignancy` within pathology margin and nodal predicates only. | Generic note/radiology lexicons stay unchanged; `0` totals still route to review. |
 | RPR17–RPR24 | [Adversarial boundaries](../tests/test_repairs.py) verify cross-organ coordination (`cecum and liver`), standalone attachment tissue (`terminal ileum and appendix`), unsupported organs (`gallbladder`), unqualified `lobectomy`, organ-procedure mismatches (`Liver, right hemicolectomy`), disjunction (`or`), approximate quantifiers (`over twenty-two`, `approximately thirty`) and invalid ratios (`24 of 21`). | All eight cases route to `ambiguous_part` or `uncertain_context` with zero false definite calls. |
 
 Because `RPR01` and `RPR09` promoted two patterns that previously served as

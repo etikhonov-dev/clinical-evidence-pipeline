@@ -5,8 +5,8 @@ from datetime import date
 
 import pytest
 
-from clinical_evidence.publication import current, publish, rollback
-from clinical_evidence.reconciliation_demo import load_inputs
+from clinical_evidence.demos.reconciliation_demo import load_inputs
+from clinical_evidence.publication.publication import current, publish, rollback
 
 
 def build(root, version, day, *names):
@@ -76,7 +76,7 @@ def test_preseal_failure_releases_only_the_new_receipt(
 ):
     from pathlib import Path
 
-    from clinical_evidence import publication
+    from clinical_evidence.publication import publication
 
     if prior:
         first = build(tmp_path, "R1", 17, "path")

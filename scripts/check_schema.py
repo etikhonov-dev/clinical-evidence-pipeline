@@ -15,13 +15,13 @@ with duckdb.connect() as db:
     db.execute(ddl.decode().replace("@cdmDatabaseSchema", "upstream"))
     db.execute(
         (
-            Path(__file__).resolve().parents[1] / "src/clinical_evidence/schema.sql"
+            Path(__file__).resolve().parents[1] / "src/clinical_evidence/publication/schema.sql"
         ).read_text()
     )
     db.execute(
         (
             Path(__file__).resolve().parents[1]
-            / "src/clinical_evidence/release_schema.sql"
+            / "src/clinical_evidence/publication/release_schema.sql"
         ).read_text()
     )
     for name in [

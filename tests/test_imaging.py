@@ -5,7 +5,7 @@ import pytest
 
 np = pytest.importorskip("numpy")
 pytest.importorskip("pydicom")
-from clinical_evidence.imaging_fixture import render, reopen
+from clinical_evidence.demos.imaging_fixture import render, reopen
 
 ROOT = Path(__file__).resolve().parents[1] / "fixtures/imaging/v1"
 RECIPE = json.loads((ROOT / "inputs.json").read_bytes())
@@ -32,7 +32,7 @@ def test_fixture_is_deterministic_and_pixel_aligned():
 
 
 def test_geometry_uses_projected_positions_and_keeps_raw_uids_private():
-    from clinical_evidence.imaging import geometry
+    from clinical_evidence.modalities.imaging import geometry
 
     for change in ("baseline", "reverse_slices_and_frames", "oblique", "thickness_3"):
         ct, seg = study(change)
@@ -59,7 +59,7 @@ def test_geometry_uses_projected_positions_and_keeps_raw_uids_private():
     ],
 )
 def test_bad_grid_has_no_measurement(change, reason):
-    from clinical_evidence.imaging import ImagingReview, geometry
+    from clinical_evidence.modalities.imaging import ImagingReview, geometry
 
     with pytest.raises(ImagingReview, match=f"^{reason}$"):
         geometry(*study(change))
@@ -81,7 +81,7 @@ def test_bad_grid_has_no_measurement(change, reason):
     ],
 )
 def test_reject_inconsistent_ct(field, value):
-    from clinical_evidence.imaging import ImagingReview, geometry
+    from clinical_evidence.modalities.imaging import ImagingReview, geometry
 
     ct, seg = study()
     setattr(ct[1], field, value)
@@ -91,7 +91,7 @@ def test_reject_inconsistent_ct(field, value):
 
 
 def test_measure_tumor_only_sparse_planes_and_union():
-    from clinical_evidence.imaging import measure
+    from clinical_evidence.modalities.imaging import measure
 
     ct, seg = study("overlap_one")
     evidence = measure(ct, seg, source="pair-1", revision=2)
@@ -113,7 +113,7 @@ def test_measure_tumor_only_sparse_planes_and_union():
 def test_triple_overlap_counts_locations_once():
     import copy
 
-    from clinical_evidence.imaging import measure
+    from clinical_evidence.modalities.imaging import measure
 
     ct, seg = study("overlap_one")
     extra = copy.deepcopy(seg.SegmentSequence[-1])
@@ -143,7 +143,7 @@ def test_triple_overlap_counts_locations_once():
     ],
 )
 def test_no_partial_measurement(change):
-    from clinical_evidence.imaging import ImagingReview, measure
+    from clinical_evidence.modalities.imaging import ImagingReview, measure
 
     ct, seg = study("overlap_one")
     if change == "empty":
@@ -172,7 +172,7 @@ def test_no_partial_measurement(change):
 
 
 def test_all_frozen_outcomes_and_scoring():
-    from clinical_evidence.imaging_demo import evaluate, matches
+    from clinical_evidence.demos.imaging_demo import evaluate, matches
 
     assert evaluate() == {
         "measurements": 5,
@@ -189,8 +189,8 @@ def test_all_frozen_outcomes_and_scoring():
 def test_archive_input_uses_only_declared_pair(tmp_path):
     from zipfile import ZipFile
 
-    from clinical_evidence.imaging import ImagingReview
-    from clinical_evidence.imaging_demo import local
+    from clinical_evidence.demos.imaging_demo import local
+    from clinical_evidence.modalities.imaging import ImagingReview
 
     raw = render(RECIPE, "baseline")
     with ZipFile(tmp_path / "CT.zip", "w") as archive:
@@ -214,8 +214,8 @@ def test_archive_input_uses_only_declared_pair(tmp_path):
     "file", ["inputs.json", "answers.json", "protocol.md", "SHA256SUMS"]
 )
 def test_changed_contract_is_rejected(tmp_path, file):
-    from clinical_evidence.imaging_demo import evaluate
-    from clinical_evidence.privacy import Blocked
+    from clinical_evidence.demos.imaging_demo import evaluate
+    from clinical_evidence.privacy.privacy import Blocked
 
     for p in ROOT.iterdir():
         (tmp_path / p.name).write_bytes(p.read_bytes())
@@ -225,7 +225,7 @@ def test_changed_contract_is_rejected(tmp_path, file):
 
 
 def test_reject_reused_uid_across_roles():
-    from clinical_evidence.imaging import ImagingReview, geometry
+    from clinical_evidence.modalities.imaging import ImagingReview, geometry
 
     ct, seg = study()
     for d in [*ct, seg]:
@@ -235,7 +235,7 @@ def test_reject_reused_uid_across_roles():
 
 
 def test_tiny_spacing_tolerance_cannot_admit_zero():
-    from clinical_evidence.imaging import ImagingReview, geometry
+    from clinical_evidence.modalities.imaging import ImagingReview, geometry
 
     ct, seg = study()
     for d in ct:
@@ -249,7 +249,7 @@ def test_tiny_spacing_tolerance_cannot_admit_zero():
 
 
 def test_unaligned_one_bit_frames_have_no_inter_frame_padding():
-    from clinical_evidence.imaging import measure
+    from clinical_evidence.modalities.imaging import measure
 
     ct, seg = study()
     masks = seg.pixel_array[:, :15, :31]
@@ -265,8 +265,8 @@ def test_unaligned_one_bit_frames_have_no_inter_frame_padding():
 def test_local_decoder_and_dense_union_agree():
     import os
 
-    from clinical_evidence.imaging_demo import local
-    from clinical_evidence.probes import dicoms
+    from clinical_evidence.demos.imaging_demo import local
+    from clinical_evidence.evaluation.probes import dicoms
 
     if not os.getenv("TEST_DICOM_DIR"):
         pytest.skip("set TEST_DICOM_DIR to the selected local TCIA study")

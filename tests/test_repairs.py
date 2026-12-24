@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from clinical_evidence.evaluation_adapter import FIELDS, predict
+from clinical_evidence.evaluation.evaluation_adapter import FIELDS, predict
 
 FOLDER = Path(__file__).resolve().parents[1] / "fixtures/repairs/v1"
 CASES = json.loads((FOLDER / "cases.json").read_bytes())
@@ -101,7 +101,7 @@ def test_inline_numbered_surgical_procedure_headers():
 
 
 def test_paired_local_model_repairs():
-    from clinical_evidence.inference import LocalClinicalNER
+    from clinical_evidence.extraction.inference import LocalClinicalNER
 
     if not (folder := os.environ.get("TEST_NER_DIR")):
         pytest.skip("set TEST_NER_DIR for the pinned local model")
@@ -111,7 +111,7 @@ def test_paired_local_model_repairs():
 
 
 def _wide_pdf(lines: list[str]) -> bytes:
-    from clinical_evidence.ocr_demo import _pdf
+    from clinical_evidence.demos.ocr_demo import _pdf
 
     body = " 0 -16 Td ".join(f"({line}) Tj" for line in lines)
     raw = _pdf(
@@ -123,9 +123,9 @@ def _wide_pdf(lines: list[str]) -> bytes:
 
 
 def test_repairs_through_rendering_and_ocr():
-    from clinical_evidence.evaluation_pathology import extract
-    from clinical_evidence.inference import LocalClinicalNER
-    from clinical_evidence.ocr_demo import FULL
+    from clinical_evidence.demos.ocr_demo import FULL
+    from clinical_evidence.evaluation.evaluation_pathology import extract
+    from clinical_evidence.extraction.inference import LocalClinicalNER
 
     if not os.environ.get("TEST_OCR") or not (folder := os.environ.get("TEST_NER_DIR")):
         pytest.skip("set TEST_OCR and TEST_NER_DIR for paired PDF extraction")

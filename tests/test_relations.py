@@ -4,9 +4,9 @@ from dataclasses import replace
 
 import pytest
 
-from clinical_evidence.assertion import detect_assertions
-from clinical_evidence.clinical import Review, Source
-from clinical_evidence.rules import recognize
+from clinical_evidence.extraction.assertion import detect_assertions
+from clinical_evidence.extraction.clinical import Review, Source
+from clinical_evidence.extraction.rules import recognize
 
 
 def interpret(text, kind="note", model=None):
@@ -21,14 +21,14 @@ def interpret(text, kind="note", model=None):
     if model is None:
         recognized = recognize(text, doc)
     else:
-        from clinical_evidence.hybrid import recognize_hybrid
+        from clinical_evidence.extraction.hybrid import recognize_hybrid
 
         recognized = recognize_hybrid(text, doc, model).recognition
     return detect_assertions(text, doc, recognized)
 
 
 def run(text, kind="note", model=None):
-    from clinical_evidence.relations import link
+    from clinical_evidence.extraction.relations import link
 
     return link(text, interpret(text, kind, model))
 
@@ -149,7 +149,7 @@ def test_no_owner_by_proximity_or_plural_guess(text):
 
 
 def test_reviewed_parent_cannot_own_a_finding():
-    from clinical_evidence.relations import link
+    from clinical_evidence.extraction.relations import link
 
     text = "A. Liver biopsy: Carcinoma."
     ctx = interpret(text, "pathology")
@@ -259,7 +259,7 @@ def test_reject_unsupported_sizes_without_losing_independent_claims(text):
 
 
 def test_cross_experiencer_review():
-    from clinical_evidence.relations import link
+    from clinical_evidence.extraction.relations import link
 
     text = "Liver lesion measures 18 mm."
     ctx = interpret(text)
@@ -438,8 +438,8 @@ def test_drug_time_preserves_asserted_intent(text, expected):
 
 
 def test_candidate_order_and_duplicate_support_are_harmless():
-    from clinical_evidence.relation_patterns import propose
-    from clinical_evidence.relations import _resolve
+    from clinical_evidence.extraction.relation_patterns import propose
+    from clinical_evidence.extraction.relations import _resolve
 
     ctx = interpret(NOTE)
     original = list(propose(NOTE, ctx))
@@ -456,8 +456,8 @@ def test_candidate_order_and_duplicate_support_are_harmless():
 
 
 def test_competing_owners_withhold_both_edges_and_orphan_time():
-    from clinical_evidence.relation_patterns import propose
-    from clinical_evidence.relations import _resolve
+    from clinical_evidence.extraction.relation_patterns import propose
+    from clinical_evidence.extraction.relations import _resolve
 
     text = "Lesion measures 18 mm today. Metastasis."
     ctx = interpret(text)
@@ -507,7 +507,7 @@ def test_explicit_multipart_language_suspends_inheritance(phrase):
 
 
 def test_scope_and_revision_guard():
-    from clinical_evidence.relations import link
+    from clinical_evidence.extraction.relations import link
 
     with pytest.raises(ValueError, match="length"):
         link(NOTE + "!", interpret(NOTE))
@@ -536,7 +536,7 @@ def test_offline_hybrid_uses_the_same_linker():
     import os
     from pathlib import Path
 
-    from clinical_evidence.inference import LocalClinicalNER
+    from clinical_evidence.extraction.inference import LocalClinicalNER
 
     if "TEST_NER_DIR" not in os.environ:
         pytest.skip("requires pinned local checkpoint")
@@ -554,8 +554,8 @@ def test_two_complete_lab_rows_are_independent():
 
 
 def test_temporal_mention_can_have_ocr_boxes():
-    from clinical_evidence.clinical import OCRBox
-    from clinical_evidence.relations import link
+    from clinical_evidence.extraction.clinical import OCRBox
+    from clinical_evidence.extraction.relations import link
 
     text = "Oxaliplatin planned for next week."
     ctx = interpret(text)
@@ -589,7 +589,7 @@ def test_repeated_current_marker_cannot_establish_a_comparison():
 
 
 def test_blocked_first_measurement_cannot_seed_continuation():
-    from clinical_evidence.relations import link
+    from clinical_evidence.extraction.relations import link
 
     text = "Liver lesion measures 18 mm, previously 12 mm."
     ctx = interpret(text)

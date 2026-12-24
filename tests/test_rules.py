@@ -4,8 +4,8 @@ from decimal import Decimal
 
 import pytest
 
-from clinical_evidence import rules
-from clinical_evidence.clinical import (
+from clinical_evidence.extraction import rules
+from clinical_evidence.extraction.clinical import (
     Anatomy,
     Condition,
     Drug,

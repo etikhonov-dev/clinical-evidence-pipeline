@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from clinical_evidence import evaluation as ev
+from clinical_evidence.evaluation import evaluation as ev
 
 ROOT = Path(__file__).resolve().parents[1]
 EX = json.loads((ROOT / "fixtures/evaluation/v1/examples.json").read_bytes())

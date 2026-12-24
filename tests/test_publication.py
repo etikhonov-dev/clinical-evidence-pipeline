@@ -3,13 +3,13 @@ from datetime import date
 
 import pytest
 
-from clinical_evidence.reconciliation_demo import load_inputs
+from clinical_evidence.demos.reconciliation_demo import load_inputs
 
 BASE = ["lab", "scan", "ct", "note", "mar", "path", "code", "copy", "amend", "replay"]
 
 
 def publish(root, version="R1", day=17, **kwargs):
-    from clinical_evidence.publication import publish
+    from clinical_evidence.publication.publication import publish
 
     return publish(
         root, version, load_inputs().select(BASE), date(2025, 1, day), **kwargs
@@ -17,7 +17,7 @@ def publish(root, version="R1", day=17, **kwargs):
 
 
 def test_roll_back_revalidates_immutable_history(tmp_path):
-    from clinical_evidence.publication import current, rollback
+    from clinical_evidence.publication.publication import current, rollback
 
     first = publish(tmp_path)
     assert first == current(tmp_path)
@@ -51,7 +51,7 @@ def test_roll_back_revalidates_immutable_history(tmp_path):
     ],
 )
 def test_damage_blocks_read_and_rollback(tmp_path, file):
-    from clinical_evidence.publication import current, rollback
+    from clinical_evidence.publication.publication import current, rollback
 
     first = publish(tmp_path)
     second = publish(tmp_path, "R2", 18)
@@ -74,7 +74,7 @@ def test_unsafe_id(tmp_path, version):
 
 
 def test_single_writer_and_invalid_current(tmp_path):
-    from clinical_evidence.publication import current, locked
+    from clinical_evidence.publication.publication import current, locked
 
     with locked(tmp_path), pytest.raises(ValueError, match="busy"):
         publish(tmp_path)
@@ -86,7 +86,7 @@ def test_single_writer_and_invalid_current(tmp_path):
 
 
 def test_failed_external_validation(tmp_path):
-    from clinical_evidence.publication import current
+    from clinical_evidence.publication.publication import current
 
     first = publish(tmp_path)
     with pytest.raises(ValueError, match="hl7"):
@@ -96,13 +96,13 @@ def test_failed_external_validation(tmp_path):
 
 
 def test_all_20_frozen_publication_cases(tmp_path):
-    from clinical_evidence.publication_demo import evaluate
+    from clinical_evidence.demos.publication_demo import evaluate
 
     assert evaluate(tmp_path) == 20
 
 
 def test_stale_cutoff_cannot_bypass_explicit_rollback(tmp_path):
-    from clinical_evidence.publication import current
+    from clinical_evidence.publication.publication import current
 
     active = publish(tmp_path, "R2", 18)
     with pytest.raises(ValueError, match="stale"):
@@ -118,7 +118,7 @@ def test_disappearing_current_fails_closed(tmp_path):
 
 
 def test_changes_during_external_check_cannot_be_sealed(tmp_path, monkeypatch):
-    from clinical_evidence import publication
+    from clinical_evidence.publication import publication
 
     first = publish(tmp_path)
 
@@ -133,7 +133,7 @@ def test_changes_during_external_check_cannot_be_sealed(tmp_path, monkeypatch):
 
 
 def test_orphan_is_invisible_and_new_id_can_recover(tmp_path, monkeypatch):
-    from clinical_evidence import publication
+    from clinical_evidence.publication import publication
 
     first = publish(tmp_path)
 
@@ -155,8 +155,8 @@ def test_orphan_is_invisible_and_new_id_can_recover(tmp_path, monkeypatch):
 
 
 def test_cannot_drop_visible_amendment_on_next_rebuild(tmp_path):
-    from clinical_evidence.publication import current
-    from clinical_evidence.publication import publish as rebuild
+    from clinical_evidence.publication.publication import current
+    from clinical_evidence.publication.publication import publish as rebuild
 
     active = publish(tmp_path, "R2", 18)
     with pytest.raises(ValueError, match="missing_history"):
@@ -165,7 +165,7 @@ def test_cannot_drop_visible_amendment_on_next_rebuild(tmp_path):
 
 
 def test_corrupt_private_cutoff_cannot_authorize_old_state(tmp_path):
-    from clinical_evidence.publication import current
+    from clinical_evidence.publication.publication import current
 
     active = publish(tmp_path, "R2", 18)
     receipt = tmp_path / "restricted/R2.json"
@@ -176,7 +176,7 @@ def test_corrupt_private_cutoff_cannot_authorize_old_state(tmp_path):
 
 
 def test_after_replace_failure_is_distinct(tmp_path, monkeypatch):
-    from clinical_evidence import publication
+    from clinical_evidence.publication import publication
 
     publish(tmp_path)
     sync = publication._sync

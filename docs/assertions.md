@@ -1,6 +1,6 @@
 # How far does “no” reach?
 
-The same [assertion engine](../src/clinical_evidence/assertion.py) accepts either the [rules result](rules.md) or the [hybrid result](ner.md) via `hybrid.recognition`. It interprets a mention in one source revision. It cannot establish a specimen link, resolve competing revisions, make a diagnosis or authorize an export.
+The same [assertion engine](../src/clinical_evidence/extraction/assertion.py) accepts either the [rules result](rules.md) or the [hybrid result](ner.md) via `hybrid.recognition`. It interprets a mention in one source revision. It cannot establish a specimen link, resolve competing revisions, make a diagnosis or authorize an export.
 
 ## Start with the failures
 
@@ -21,8 +21,8 @@ Read the [minimal pairs](../tests/test_assertion.py) before changing any rules. 
 ## Follow one decision
 
 1. **Partition the original text.** A header persists across clauses until the next recognized header. A pathology marker resets specimen context even when its tissue is unrecognized. An ordinary wrapped line can continue a phrase. A sentence end, blank line, contrast or supported change of predicate stops the local cue. Decimal points and selected abbreviations stay intact. The section, part and clause spans use the original Python character offsets.
-2. **Choose the target.** A [specific pathology expression](../src/clinical_evidence/pathology_context.py) can supply a new condition with an ID such as `ctx1`. Its decision records supporting mention IDs. Original mentions stay addressable. A supporting carcinoma mention in a margin statement cannot also yield a generic tumor claim. An invalid node count goes to review. A sentence saying only that nodes were examined supplies no involvement result.
-3. **Apply the [cue vocabulary](../src/clinical_evidence/context_rules.py).** Match the longest eligible phrase at each token start separately for each target type. A condition-only phrase like “no further” leaves “no” available to negate a drug plan. Restrict each cue to its supported direction. Local evidence overrides section defaults on the same axis. Incompatible values on one axis send that focus to review. Negated delivery cannot produce an administered intent. Affirmative delivery also requires a supported full clause and patient context.
+2. **Choose the target.** A [specific pathology expression](../src/clinical_evidence/extraction/pathology_context.py) can supply a new condition with an ID such as `ctx1`. Its decision records supporting mention IDs. Original mentions stay addressable. A supporting carcinoma mention in a margin statement cannot also yield a generic tumor claim. An invalid node count goes to review. A sentence saying only that nodes were examined supplies no involvement result.
+3. **Apply the [cue vocabulary](../src/clinical_evidence/extraction/context_rules.py).** Match the longest eligible phrase at each token start separately for each target type. A condition-only phrase like “no further” leaves “no” available to negate a drug plan. Restrict each cue to its supported direction. Local evidence overrides section defaults on the same axis. Incompatible values on one axis send that focus to review. Negated delivery cannot produce an administered intent. Affirmative delivery also requires a supported full clause and patient context.
 4. **Inspect the result.** Decisions are in source order. Each records its focus and applied cues. The restricted trace also retains matching cues that were overridden or led to review. Recognition reviews survive. Downstream linking must use decisions and reviews together. A scope's part span is a possible block location, never proof that the finding belongs to it. “One of the two specimens” still needs ambiguous-part handling at linkage.
 
 The policy is inspired by [ConText](https://pmc.ncbi.nlm.nih.gov/articles/PMC2757457/). It uses the project tokenizer and adds oncology targets and separate evidence adequacy and medication intent. Both recognition paths share this policy to keep the recognition comparison interpretable.
@@ -42,9 +42,9 @@ Run after the [local setup](../README.md#run-it). The code below prints only inv
 from statistics import median, quantiles
 from time import perf_counter_ns
 
-from clinical_evidence.assertion import detect_assertions
-from clinical_evidence.clinical import Source
-from clinical_evidence.rules import recognize, tokenize
+from clinical_evidence.extraction.assertion import detect_assertions
+from clinical_evidence.extraction.clinical import Source
+from clinical_evidence.extraction.rules import recognize, tokenize
 
 note = ("The patient has a suspected 18 mm liver metastasis, previously measuring 12 mm. "
         "Oxaliplatin is planned for next week.")

@@ -18,7 +18,7 @@ def require(ok, reason):
 
 reviewed = json.loads(
     (
-        Path(__file__).resolve().parents[1] / "src/clinical_evidence/mappings.json"
+        Path(__file__).resolve().parents[1] / "src/clinical_evidence/publication/mappings.json"
     ).read_text()
 )
 versions = {v["VOCABULARY_ID"]: v["VOCABULARY_VERSION"] for v in read("vocabularies")}

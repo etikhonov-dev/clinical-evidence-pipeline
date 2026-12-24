@@ -4,7 +4,7 @@ import subprocess
 
 import pytest
 
-from clinical_evidence.clinical import OCRBox
+from clinical_evidence.extraction.clinical import OCRBox
 
 HEADER = b"level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
 ROOT = b"1\t1\t0\t0\t0\t0\t0\t0\t5\t2\t-1\t\n"
@@ -14,7 +14,7 @@ REGION = OCRBox(page=3, left=200, top=250, right=700, bottom=750)
 
 
 def run(monkeypatch, tsv=HEADER + ROOT + ROW, pgm=PGM, warning=b"private warning"):
-    from clinical_evidence.ocr import read_page
+    from clinical_evidence.modalities.ocr import read_page
 
     calls = []
 
@@ -91,7 +91,7 @@ def test_render_corruption_or_dimension_limit(monkeypatch, bad):
     ],
 )
 def test_execution_failure_has_sanitized_error(monkeypatch, error):
-    from clinical_evidence.ocr import read_page
+    from clinical_evidence.modalities.ocr import read_page
 
     def fail(*args, **kwargs):
         raise error
@@ -104,7 +104,7 @@ def test_execution_failure_has_sanitized_error(monkeypatch, error):
 
 @pytest.mark.parametrize("options", [{"dpi": 999}, {"psm": 11}, {"dpi": True}])
 def test_unsupported_configuration(options):
-    from clinical_evidence.ocr import read_page
+    from clinical_evidence.modalities.ocr import read_page
 
     with pytest.raises(ValueError):
         read_page(b"%PDF-", REGION, **options)

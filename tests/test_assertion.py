@@ -2,9 +2,9 @@
 
 import pytest
 
-from clinical_evidence import assertion
-from clinical_evidence.clinical import Source
-from clinical_evidence.rules import recognize
+from clinical_evidence.extraction import assertion
+from clinical_evidence.extraction.clinical import Source
+from clinical_evidence.extraction.rules import recognize
 
 
 def source(text, kind="note"):
@@ -332,8 +332,8 @@ def test_insufficient_is_neither_positive_nor_negative(text):
 
 
 def test_unknown_unit_and_incompatible_candidates_remain_pending():
-    from clinical_evidence.clinical import Condition, Span
-    from clinical_evidence.rules import Candidate
+    from clinical_evidence.extraction.clinical import Condition, Span
+    from clinical_evidence.extraction.rules import Candidate
 
     text = "Carcinoma. CEA 9.8"
     extra = Candidate(
@@ -466,7 +466,7 @@ def test_repeated_findings_have_distinct_ids_and_independent_part_context():
 
 
 def test_supported_construction_cannot_bypass_an_existing_review():
-    from clinical_evidence.clinical import Review
+    from clinical_evidence.extraction.clinical import Review
 
     text = "Margins free of carcinoma."
     doc = source(text, "pathology")
@@ -488,8 +488,8 @@ def test_no_guess_at_specimen_linkage():
 
 
 def test_synthetic_hybrid_uses_same_scope_engine():
-    from clinical_evidence.hybrid import recognize_hybrid
-    from clinical_evidence.inference import LocalClinicalNER
+    from clinical_evidence.extraction.hybrid import recognize_hybrid
+    from clinical_evidence.extraction.inference import LocalClinicalNER
 
     def tokenizer(text, **kwargs):
         return {"input_ids": [0, 1], "offset_mapping": [(34, 39), (40, 44)]}
@@ -509,7 +509,7 @@ def test_synthetic_hybrid_uses_same_scope_engine():
 
 
 def test_lexicon_has_one_effect_per_literal():
-    from clinical_evidence.context_rules import RULES
+    from clinical_evidence.extraction.context_rules import RULES
 
     assert len({r.phrase for r in RULES}) == len(RULES)
 
@@ -721,8 +721,8 @@ def test_real_hybrid_assertion_parity_on_invented_note():
     import os
     from pathlib import Path
 
-    from clinical_evidence.hybrid import recognize_hybrid
-    from clinical_evidence.inference import LocalClinicalNER
+    from clinical_evidence.extraction.hybrid import recognize_hybrid
+    from clinical_evidence.extraction.inference import LocalClinicalNER
 
     if "TEST_NER_DIR" not in os.environ:
         pytest.skip("requires pinned local checkpoint")

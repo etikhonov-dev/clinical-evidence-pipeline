@@ -2,10 +2,10 @@
 
 import pytest
 
-from clinical_evidence.assertion import detect_assertions
-from clinical_evidence.clinical import Source
-from clinical_evidence.relations import link
-from clinical_evidence.rules import recognize
+from clinical_evidence.extraction.assertion import detect_assertions
+from clinical_evidence.extraction.clinical import Source
+from clinical_evidence.extraction.relations import link
+from clinical_evidence.extraction.rules import recognize
 
 
 def interpret(text, kind="pathology"):
@@ -258,7 +258,7 @@ def test_postnominal_anatomy_accepts_the_full_recognized_site():
 
 
 def test_longer_cues_cannot_silence_a_different_target_kind():
-    from clinical_evidence.context_rules import RULES
+    from clinical_evidence.extraction.context_rules import RULES
 
     examples = {
         "DRUG": "oxaliplatin",

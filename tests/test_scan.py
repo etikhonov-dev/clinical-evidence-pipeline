@@ -10,9 +10,9 @@ import pytest
     os.getenv("TEST_OCR") != "1", reason="requires Poppler and English Tesseract"
 )
 def test_image_only_pdf_to_positioned_cea():
-    from clinical_evidence.alignment import extract_page
-    from clinical_evidence.ocr import read_page
-    from clinical_evidence.ocr_demo import FULL, synthetic_pdf
+    from clinical_evidence.demos.ocr_demo import FULL, synthetic_pdf
+    from clinical_evidence.modalities.alignment import extract_page
+    from clinical_evidence.modalities.ocr import read_page
 
     pdf = synthetic_pdf()
     assert b"9.8" not in pdf and b"/Font" not in pdf
@@ -34,9 +34,9 @@ def test_image_only_pdf_to_positioned_cea():
 
 
 def test_dev_projection_uses_only_regions_and_checks_integrity(tmp_path, monkeypatch):
-    from clinical_evidence import ocr_demo
-    from clinical_evidence.annotation import encode, sha
-    from clinical_evidence.clinical import OCRBox
+    from clinical_evidence.demos import ocr_demo
+    from clinical_evidence.evaluation.annotation import encode, sha
+    from clinical_evidence.extraction.clinical import OCRBox
 
     pdf = b"%PDF-invented"
     monkeypatch.setattr(ocr_demo, "DEV_SHA", sha(pdf))
@@ -68,7 +68,7 @@ def test_dev_projection_uses_only_regions_and_checks_integrity(tmp_path, monkeyp
     os.getenv("TEST_OCR") != "1", reason="requires Poppler and English Tesseract"
 )
 def test_real_synthetic_accept_and_injected_conflict(capsys):
-    from clinical_evidence import ocr_demo
+    from clinical_evidence.demos import ocr_demo
 
     ocr_demo.demo()
     out = capsys.readouterr().out
@@ -82,10 +82,10 @@ def test_real_synthetic_accept_and_injected_conflict(capsys):
 def test_real_hybrid_alignment():
     from pathlib import Path
 
-    from clinical_evidence.inference import LocalClinicalNER
-    from clinical_evidence.numeric import StructuredCEA, compare_cea
-    from clinical_evidence.ocr import read_page
-    from clinical_evidence.ocr_demo import FULL, synthetic_pdf
+    from clinical_evidence.demos.ocr_demo import FULL, synthetic_pdf
+    from clinical_evidence.extraction.inference import LocalClinicalNER
+    from clinical_evidence.modalities.numeric import StructuredCEA, compare_cea
+    from clinical_evidence.modalities.ocr import read_page
 
     model = LocalClinicalNER.load(Path(os.environ["TEST_NER_DIR"]))
     a = read_page(synthetic_pdf(), FULL)

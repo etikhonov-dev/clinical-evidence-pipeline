@@ -4,17 +4,22 @@ import json
 
 import pytest
 
-from clinical_evidence import annotation as ann
-from clinical_evidence import evaluation_pathology as ep
-from clinical_evidence.alignment import OCRPage, OCRWord, PixelBox, reconstruct
-from clinical_evidence.clinical import OCRBox
+from clinical_evidence.evaluation import annotation as ann
+from clinical_evidence.evaluation import evaluation_pathology as ep
+from clinical_evidence.extraction.clinical import OCRBox
+from clinical_evidence.modalities.alignment import (
+    OCRPage,
+    OCRWord,
+    PixelBox,
+    reconstruct,
+)
 
 BOX = OCRBox(page=1, left=0, top=0, right=1000, bottom=1000)
 
 
 class NoVotes:
     def predict_batch(self, texts):
-        from clinical_evidence.inference import Prediction
+        from clinical_evidence.extraction.inference import Prediction
 
         return [Prediction((), (), (), ()) for t in texts]
 
@@ -153,7 +158,7 @@ def test_drift_stops_before_ocr(local, monkeypatch, change):
 
 
 def test_primary_requires_explicit_confirmation(monkeypatch):
-    from clinical_evidence import evaluation_demo as demo
+    from clinical_evidence.demos import evaluation_demo as demo
 
     monkeypatch.setattr(demo, "load_model", lambda *a: pytest.fail("loaded model"))
     with pytest.raises(SystemExit) as exc:
@@ -162,7 +167,7 @@ def test_primary_requires_explicit_confirmation(monkeypatch):
 
 
 def test_private_cli_no_score_to_stdout(local, monkeypatch, capsys):
-    from clinical_evidence import evaluation_demo as demo
+    from clinical_evidence.demos import evaluation_demo as demo
 
     monkeypatch.setattr(ep.ev, "ROOT", local)
     monkeypatch.setattr(demo, "load_model", lambda *a: NoVotes())

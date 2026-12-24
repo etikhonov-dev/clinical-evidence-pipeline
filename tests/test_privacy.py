@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from clinical_evidence.clinical import Span
-from clinical_evidence.privacy import (
+from clinical_evidence.extraction.clinical import Span
+from clinical_evidence.privacy.privacy import (
     Blocked,
     Detection,
     Identity,
@@ -144,7 +144,7 @@ def test_model_only_adds_coverage():
 
 
 def test_independent_pattern_check_on_detector_miss():
-    from clinical_evidence.privacy import Transformation
+    from clinical_evidence.privacy.privacy import Transformation
 
     for text in (
         "Contact me at one@example.org",
@@ -160,7 +160,7 @@ def test_independent_pattern_check_on_detector_miss():
 
 def test_independent_inventory_ignores_formatting():
     plan = transform("Call 617 555 0142", PERSON)
-    from clinical_evidence.privacy import Transformation
+    from clinical_evidence.privacy.privacy import Transformation
 
     staged = Transformation("Name AnDerSon,   Jo", 18, (), ())
     with pytest.raises(Blocked, match="residual"):

@@ -2,7 +2,7 @@
 
 > The patient has a suspected 18 mm liver metastasis, previously measuring 12 mm. Oxaliplatin is planned for next week.
 
-The [hand-built example](clinical.md) defines the target. The [linker](../src/clinical_evidence/relations.py) now constructs the same five edges from the [four assertion decisions](assertions.md). Mention IDs are local to this run. The two measurements have independent assertions. The diagnosis remains possible and the infusion remains a plan.
+The [hand-built example](clinical.md) defines the target. The [linker](../src/clinical_evidence/extraction/relations.py) now constructs the same five edges from the [four assertion decisions](assertions.md). Mention IDs are local to this run. The two measurements have independent assertions. The diagnosis remains possible and the infusion remains a plan.
 
 | Source | Relation | Target | Evidence |
 |---|---|---|---|
@@ -15,9 +15,9 @@ The [hand-built example](clinical.md) defines the target. The [linker](../src/cl
 ## Follow the decisions
 
 1. **Start with the exact source revision.** Pass the same text and AssertionResult to link. For hybrid recognition, pass hybrid.recognition to detect_assertions. Both paths use one linker. The caller must enforce source identity because a length check cannot detect same-length text substitutions. Supply only the selected diagnosis section for pathology.
-2. **Propose local links.** The [patterns](../src/clinical_evidence/relation_patterns.py) read mentions in source order, including derived margin and node findings. They inspect individual assertion scopes, nearby phrases, specimen blocks and laboratory rows. A method key and original character spans explain each proposal. No distance-only fallback or probability threshold is used.
+2. **Propose local links.** The [patterns](../src/clinical_evidence/extraction/relation_patterns.py) read mentions in source order, including derived margin and node findings. They inspect individual assertion scopes, nearby phrases, specimen blocks and laboratory rows. A method key and original character spans explain each proposal. No distance-only fallback or probability threshold is used.
 3. **Resolve competing evidence.** Exclude pending mentions, incompatible owners and explicit blockers. Sort and deduplicate proposals, then group by source and role. Distinct targets competing for one role are withheld. Multiple sizes are allowed. A shared measurement with two eligible owners goes to review. Supporting the same edge twice cannot create two facts.
-4. **Check required links in order.** A pathology condition needs a unique parent first. Then each measurement needs exactly one surviving owner with the same experiencer and a compatible unit. Remove links touching withheld mentions. Preserve independent assertions and prior reviews. The [typed validator](../src/clinical_evidence/clinical.py) checks the final graph.
+4. **Check required links in order.** A pathology condition needs a unique parent first. Then each measurement needs exactly one surviving owner with the same experiencer and a compatible unit. Remove links touching withheld mentions. Preserve independent assertions and prior reviews. The [typed validator](../src/clinical_evidence/extraction/clinical.py) checks the final graph.
 5. **Inspect the right result.** LinkResult.extraction holds the validated mentions, facts and reviews. LinkResult.trace records each distinct proposal and its disposition. A missing pattern may produce a review without any proposed edge. An optional relationship can be withheld while the focus survives. Keep both objects restricted. These are source claims, before terminology mapping, reconciliation or publication.
 
 The [specimen and comparison tests](../tests/test_context_regressions.py) cover later retractions within a printed part, including those separated by another sentence. A grade range does not select a specimen. A compatible local and specimen location resolve to the more specific site, retaining a documented liver segment. Incompatible sites remain competing candidates. A trailing anatomical qualifier after a comparison size prevents automatic inheritance of the previous lesion.
@@ -44,10 +44,10 @@ From the checkout root after [setup](../README.md#run-it), run the [minimal pair
 from statistics import median, quantiles
 from time import perf_counter_ns
 
-from clinical_evidence.assertion import detect_assertions
-from clinical_evidence.clinical import Source
-from clinical_evidence.relations import link
-from clinical_evidence.rules import recognize, tokenize
+from clinical_evidence.extraction.assertion import detect_assertions
+from clinical_evidence.extraction.clinical import Source
+from clinical_evidence.extraction.relations import link
+from clinical_evidence.extraction.rules import recognize, tokenize
 
 note = ("The patient has a suspected 18 mm liver metastasis, previously measuring 12 mm. "
         "Oxaliplatin is planned for next week.")

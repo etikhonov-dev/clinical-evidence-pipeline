@@ -4,13 +4,13 @@ from shutil import copytree
 
 import pytest
 
-from clinical_evidence.reconciliation_demo import load_inputs
+from clinical_evidence.demos.reconciliation_demo import load_inputs
 
 BASE = ["lab", "scan", "ct", "note", "mar", "path", "code", "copy", "amend", "replay"]
 
 
 def prepare(day=18, names=BASE):
-    from clinical_evidence.release import prepare
+    from clinical_evidence.publication.release import prepare
 
     return prepare(load_inputs().select(names), date(2025, 1, day))
 
@@ -19,7 +19,7 @@ def prepare(day=18, names=BASE):
     "filename", ["inputs.json", "answers.json", "protocol.md", "SHA256SUMS"]
 )
 def test_locked_publication_suite(tmp_path, filename):
-    from clinical_evidence.publication_demo import ROOT, frozen
+    from clinical_evidence.demos.publication_demo import ROOT, frozen
 
     root = copytree(ROOT, tmp_path / "copy")
     files = frozen(root)
@@ -76,7 +76,7 @@ def test_plan_boundary_and_revision_scope():
 
 
 def test_block_untrusted_payload_and_patient():
-    from clinical_evidence.release import prepare
+    from clinical_evidence.publication.release import prepare
 
     row = load_inputs().documents["lab"]
     for change in (
@@ -102,7 +102,7 @@ def test_read_back_both_formats(tmp_path):
     import duckdb
     from fhirclient.models.bundle import Bundle
 
-    from clinical_evidence.projection import write
+    from clinical_evidence.publication.projection import write
 
     p = prepare()
     write(tmp_path, p)
@@ -147,7 +147,7 @@ def test_read_back_both_formats(tmp_path):
 
 
 def test_stable_report_references_and_independent_biopsy():
-    from clinical_evidence.projection import bundle
+    from clinical_evidence.publication.projection import bundle
 
     def reports(p):
         return {
@@ -181,8 +181,8 @@ def test_stable_report_references_and_independent_biopsy():
 def test_bad_serialized_rows(tmp_path, sql):
     import duckdb
 
-    from clinical_evidence.projection import DB, write
-    from clinical_evidence.release_validation import validate
+    from clinical_evidence.publication.projection import DB, write
+    from clinical_evidence.publication.release_validation import validate
 
     p = prepare()
     write(tmp_path, p)
@@ -210,8 +210,8 @@ def test_bad_serialized_rows(tmp_path, sql):
 def test_joint_readback_rejects_mutation(tmp_path, change):
     import duckdb
 
-    from clinical_evidence.projection import DB, write
-    from clinical_evidence.release_validation import validate
+    from clinical_evidence.publication.projection import DB, write
+    from clinical_evidence.publication.release_validation import validate
 
     p = prepare(names=BASE + ["independent"])
     write(tmp_path, p)

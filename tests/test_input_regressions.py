@@ -4,19 +4,20 @@ from decimal import Decimal
 
 import pytest
 
-from clinical_evidence import numeric, rules
-from clinical_evidence.alignment import (
+from clinical_evidence.extraction import rules
+from clinical_evidence.extraction.clinical import Span
+from clinical_evidence.extraction.inference import LocalClinicalNER, _combine
+from clinical_evidence.extraction.ner import ModelProposal, TokenPrediction, decode
+from clinical_evidence.extraction.normalization import normalize
+from clinical_evidence.modalities import numeric
+from clinical_evidence.modalities.alignment import (
     OCRPage,
     OCRWord,
     PixelBox,
     extract_transcript,
     reconstruct,
 )
-from clinical_evidence.clinical import Span
-from clinical_evidence.inference import LocalClinicalNER, _combine
-from clinical_evidence.ner import ModelProposal, TokenPrediction, decode
-from clinical_evidence.normalization import normalize
-from clinical_evidence.ocr import HEADER, _words
+from clinical_evidence.modalities.ocr import HEADER, _words
 
 SOURCE = {"document_id": "sim", "origin": "synthetic", "revision": 1}
 

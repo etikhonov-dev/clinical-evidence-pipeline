@@ -15,7 +15,7 @@ with duckdb.connect(str(run / "clinical.duckdb"), read_only=True) as db:
         JOIN lineage l USING(event_id) JOIN measurement m USING(measurement_id)""").show(
         max_width=180
     )
-    from clinical_evidence.demo import validate
+    from clinical_evidence.publication.demo import validate
 
     validate(db, json.loads((run / "bundle.json").read_text()))
     print("Saved OMOP, evidence and FHIR values agree.")

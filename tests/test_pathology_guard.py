@@ -2,8 +2,8 @@ from datetime import date
 
 import pytest
 
-from clinical_evidence.reconcile import reconcile
-from clinical_evidence.reconciliation_demo import load_inputs
+from clinical_evidence.demos.reconciliation_demo import load_inputs
+from clinical_evidence.reconciliation.reconcile import reconcile
 
 
 @pytest.mark.parametrize(

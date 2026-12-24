@@ -3,8 +3,8 @@ import shutil
 
 import pytest
 
-from clinical_evidence.privacy import Blocked, detect, merge
-from clinical_evidence.privacy_demo import ROOT, check_freeze, evaluate, score
+from clinical_evidence.demos.privacy_demo import ROOT, check_freeze, evaluate, score
+from clinical_evidence.privacy.privacy import Blocked, detect, merge
 
 
 def test_freeze_is_enforced_before_demo(tmp_path):
@@ -43,7 +43,8 @@ def test_full_demo_no_canaries_or_raw_text(capsys):
 def test_cli_validates_freeze_before_loading_weights(monkeypatch):
     from unittest.mock import Mock
 
-    from clinical_evidence import phi_model, privacy_demo
+    from clinical_evidence.demos import privacy_demo
+    from clinical_evidence.privacy import phi_model
 
     monkeypatch.setattr("sys.argv", ["demo", "--model", "unused"])
     load = Mock()

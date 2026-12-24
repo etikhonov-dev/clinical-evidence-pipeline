@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from clinical_evidence import capacity
+from clinical_evidence.evaluation import capacity
 
 
 def _sample_timings(variant="rules"):

@@ -1,7 +1,7 @@
 import argparse
 from pathlib import Path
 
-from .demo import build
+from .publication.demo import build
 
 
 def main():

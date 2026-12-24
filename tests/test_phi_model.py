@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from clinical_evidence.phi_model import LocalPHI, decode
-from clinical_evidence.privacy import Blocked
+from clinical_evidence.privacy.phi_model import LocalPHI, decode
+from clinical_evidence.privacy.privacy import Blocked
 
 
 def test_bilou_and_unknown_tags():
@@ -61,7 +61,7 @@ def test_offline_predictions_and_no_silent_truncation():
 
 
 def test_first_wordpiece_supplies_label_for_whole_original_word():
-    from clinical_evidence.phi_model import word_predictions
+    from clinical_evidence.privacy.phi_model import word_predictions
 
     words = word_predictions(
         [None, 0, 0, 1, None],
@@ -77,14 +77,14 @@ def test_first_wordpiece_supplies_label_for_whole_original_word():
     "offsets", [[(1, 2), (1, 3)], [(0, 1), (2, 2)], [(-1, 1), (2, 3)]]
 )
 def test_first_piece_order_and_width(offsets):
-    from clinical_evidence.phi_model import word_predictions
+    from clinical_evidence.privacy.phi_model import word_predictions
 
     with pytest.raises(Blocked):
         word_predictions([0, 1], offsets, ["O", "O"])
 
 
 def test_special_piece_resets_word_boundary():
-    from clinical_evidence.phi_model import word_predictions
+    from clinical_evidence.privacy.phi_model import word_predictions
 
     assert word_predictions(
         [0, None, 0], [(0, 1), (0, 0), (2, 4)], ["O", "O", "U-ID"]

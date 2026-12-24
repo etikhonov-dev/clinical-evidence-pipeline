@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from clinical_evidence import benchmark
+from clinical_evidence.evaluation import benchmark
 
 
 def test_maxrss_normalization_darwin_vs_linux():
@@ -142,7 +142,7 @@ def test_composite_is_not_patient_latency(monkeypatch):
 
 
 def test_clinical_benchmark_rejects_missing_result(monkeypatch):
-    from clinical_evidence import evaluation_adapter
+    from clinical_evidence.evaluation import evaluation_adapter
 
     monkeypatch.setattr(evaluation_adapter, "predict", lambda *a, **kw: None)
     with pytest.raises(RuntimeError, match="missing clinical"):
@@ -150,7 +150,7 @@ def test_clinical_benchmark_rejects_missing_result(monkeypatch):
 
 
 def test_ocr_benchmark_rejects_missing_result(tmp_path, monkeypatch):
-    from clinical_evidence import alignment, ocr
+    from clinical_evidence.modalities import alignment, ocr
 
     monkeypatch.setattr(ocr, "read_page", lambda *a, **kw: object())
     monkeypatch.setattr(alignment, "extract_page", lambda *a, **kw: None)
@@ -172,7 +172,7 @@ def test_skip_composite_when_imaging_unavailable(monkeypatch):
 
 def test_composite_rejects_missing_imaging_result(tmp_path, monkeypatch):
     pytest.importorskip("pydicom")
-    from clinical_evidence import alignment, imaging, ocr
+    from clinical_evidence.modalities import alignment, imaging, ocr
 
     monkeypatch.setattr(ocr, "read_page", lambda *a, **kw: object())
     monkeypatch.setattr(alignment, "extract_page", lambda *a, **kw: object())

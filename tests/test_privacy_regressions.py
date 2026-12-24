@@ -4,25 +4,25 @@ import os
 
 import pytest
 
-from clinical_evidence import privacy_pdf
-from clinical_evidence.clinical import Span
-from clinical_evidence.ocr import _run, read_page
-from clinical_evidence.ocr_demo import FULL
-from clinical_evidence.privacy import (
-    Blocked,
-    Identity,
-    Transformation,
-    transform,
-    verify_text,
-)
-from clinical_evidence.privacy_fixture import (
+from clinical_evidence.demos.ocr_demo import FULL
+from clinical_evidence.demos.privacy_fixture import (
     CLINICAL,
     image_pdf,
     pixels,
     reference,
     scan,
 )
-from clinical_evidence.privacy_pdf import sanitize, verify_pdf
+from clinical_evidence.extraction.clinical import Span
+from clinical_evidence.modalities.ocr import _run, read_page
+from clinical_evidence.privacy import privacy_pdf
+from clinical_evidence.privacy.privacy import (
+    Blocked,
+    Identity,
+    Transformation,
+    transform,
+    verify_text,
+)
+from clinical_evidence.privacy.privacy_pdf import sanitize, verify_pdf
 
 PERSON = Identity(patient="syn-001", days=7)
 ocr = pytest.mark.skipif(

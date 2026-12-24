@@ -2,9 +2,9 @@ from decimal import Decimal
 
 import pytest
 
-from clinical_evidence.clinical import Measurement, Span
-from clinical_evidence.ner import ModelProposal
-from clinical_evidence.normalization import POLICY, normalize
+from clinical_evidence.extraction.clinical import Measurement, Span
+from clinical_evidence.extraction.ner import ModelProposal
+from clinical_evidence.extraction.normalization import POLICY, normalize
 
 
 def proposal(text, label, part=None):

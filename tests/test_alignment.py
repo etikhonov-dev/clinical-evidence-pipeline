@@ -2,8 +2,13 @@
 
 import pytest
 
-from clinical_evidence.alignment import OCRPage, OCRWord, PixelBox, reconstruct
-from clinical_evidence.clinical import OCRBox, Span
+from clinical_evidence.extraction.clinical import OCRBox, Span
+from clinical_evidence.modalities.alignment import (
+    OCRPage,
+    OCRWord,
+    PixelBox,
+    reconstruct,
+)
 
 
 def rect(x, y, r, b):
@@ -78,7 +83,7 @@ def test_reject_out_of_order_or_empty_pages():
 
 
 def extract(a, kind="ocr", model=None):
-    from clinical_evidence.alignment import extract_page
+    from clinical_evidence.modalities.alignment import extract_page
 
     return extract_page(
         a,
@@ -120,7 +125,7 @@ def test_binding_cannot_substitute_same_length_transcript_or_change_word_offsets
 
 
 def test_hybrid_uses_same_transcript_and_geometry():
-    from clinical_evidence.inference import Prediction
+    from clinical_evidence.extraction.inference import Prediction
 
     class Model:
         def predict_batch(self, texts):

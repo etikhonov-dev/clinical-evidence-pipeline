@@ -2,8 +2,8 @@ from datetime import date
 
 import pytest
 
-from clinical_evidence import projection, publication, release_validation
-from clinical_evidence.reconciliation_demo import load_inputs
+from clinical_evidence.demos.reconciliation_demo import load_inputs
+from clinical_evidence.publication import projection, publication, release_validation
 
 
 def build(root, version="R1", day=17):
@@ -214,8 +214,8 @@ def test_shared_fhir_writer_cannot_invent_fields(
 
 
 def test_quarantine_history_is_not_publishable_as_an_empty_report():
-    from clinical_evidence.reconcile import history
-    from clinical_evidence.release_audit import check_source
+    from clinical_evidence.publication.release_audit import check_source
+    from clinical_evidence.reconciliation.reconcile import history
 
     data = load_inputs()
     cutoff = date(2025, 1, 18)

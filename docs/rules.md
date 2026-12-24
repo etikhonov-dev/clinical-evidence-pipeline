@@ -4,8 +4,8 @@ Run this offline from the project root after the standard setup. The passage is 
 
 ```sh
 .venv/bin/python - <<'PY'
-from clinical_evidence.clinical import Source
-from clinical_evidence.rules import recognize
+from clinical_evidence.extraction.clinical import Source
+from clinical_evidence.extraction.rules import recognize
 
 text = ("The patient has a suspected 18 mm liver metastasis, previously measuring 12 mm. "
         "Oxaliplatin is planned for next week.")
@@ -24,11 +24,11 @@ Expect seven mentions in source order. The first is a measurement at characters 
 
 ## Follow one candidate through the code
 
-1. [Tokenize the source](../src/clinical_evidence/rules.py) by word and punctuation boundaries. Each token keeps its original Python character offsets and a case-folded lookup key. Collapsing whitespace in the source would shift later offsets. The source adapter must bind the exact revision and its coordinate system. Checking length alone cannot establish identity.
-2. [Look up phrases](../src/clinical_evidence/lexicon.py) starting at each token. Horizontal gaps can vary. A period or newline interrupts a phrase. Aliases such as “hepatic” and “liver” share one typed anatomy. “CA” and “mets” have no unconditional expansion. The dictionary supplies local labels only. The alias test detects collisions.
+1. [Tokenize the source](../src/clinical_evidence/extraction/rules.py) by word and punctuation boundaries. Each token keeps its original Python character offsets and a case-folded lookup key. Collapsing whitespace in the source would shift later offsets. The source adapter must bind the exact revision and its coordinate system. Checking length alone cannot establish identity.
+2. [Look up phrases](../src/clinical_evidence/extraction/lexicon.py) starting at each token. Horizontal gaps can vary. A period or newline interrupts a phrase. Aliases such as “hepatic” and “liver” share one typed anatomy. “CA” and “mets” have no unconditional expansion. The dictionary supplies local labels only. The alias test detects collisions.
 3. Run specialized detectors on the same text. Scalar values use Decimal and support mm, cm and ng/mL. Recognize standalone years, valid ISO calendar dates and explicit liver segments I–VIII. In a selected diagnosis section, use pathology mode to recognize supported line-initial parts and tissue names. A recognized unnumbered biopsy or resection header can be unmarked. Do not assign letters by order.
 4. Send every detector's Candidate through resolve. Each carries a Span, typed Entity and versioned detector key. The [optional pretrained adapter](ner.md) supplies additional candidates through the extra argument. Each candidate must already use the same source coordinates and normalized vocabulary. Raw model tokens belong in a separate restricted trace.
-5. Inspect all three fields of Recognition. Mentions include pending alternatives. Pass both mentions and reviews into the [typed graph](../src/clinical_evidence/clinical.py) so pending mentions cannot participate in facts. Suppressed candidates stay in the restricted trace. IDs are local to one extraction and can change when detectors change.
+5. Inspect all three fields of Recognition. Mentions include pending alternatives. Pass both mentions and reviews into the [typed graph](../src/clinical_evidence/extraction/clinical.py) so pending mentions cannot participate in facts. Suppressed candidates stay in the restricted trace. IDs are local to one extraction and can change when detectors change.
 
 ## Why preserve overlapping candidates?
 

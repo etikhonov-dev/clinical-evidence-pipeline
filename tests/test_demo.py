@@ -5,7 +5,7 @@ from pathlib import Path
 import duckdb
 import pytest
 
-from clinical_evidence.demo import Lab, build, validate
+from clinical_evidence.publication.demo import Lab, build, validate
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
@@ -19,7 +19,7 @@ def test_example_pins_raw_files():
     manifest = json.loads((root / "examples/manifest.json").read_text())
     for key, path in [
         ("source_sha256", FIXTURES / "cea.json"),
-        ("mapping_sha256", root / "src/clinical_evidence/mappings.json"),
+        ("mapping_sha256", root / "src/clinical_evidence/publication/mappings.json"),
     ]:
         assert manifest[key] == hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -145,7 +145,7 @@ def test_final_status_must_come_from_source():
 
 @pytest.mark.parametrize("system,code", [("ICD10CM", "C78.7"), ("SNOMED", "94381002")])
 def test_oncology_modifier_cannot_be_promoted_to_condition(system, code):
-    from clinical_evidence.demo import standard
+    from clinical_evidence.publication.demo import standard
 
     with pytest.raises(ValueError):
         standard(system, code, "Condition")

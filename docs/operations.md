@@ -22,7 +22,7 @@ inputs the hybrid took about 51 times as long per document as rules alone,
 with identical linked-fact scores. The workload provides no basis for a
 hospital tail-latency target or a general model ranking.
 
-The [benchmark runner](../src/clinical_evidence/benchmark.py) executes each
+The [benchmark runner](../src/clinical_evidence/evaluation/benchmark.py) executes each
 workload in an isolated child Python process. Cold runs measure full process
 launch, imports, model loading and one pass. Warm runs execute one unmeasured
 warmup pass and five timed passes inside the same worker. A background thread
@@ -62,7 +62,7 @@ workloads stayed far below the **6 GiB** default target.
 
 ```sh
 export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
-.venv/bin/python -m clinical_evidence.benchmark --ner .local/ner --warm-iterations 5 --out runs/benchmark.json
+.venv/bin/python -m clinical_evidence.evaluation.benchmark --ner .local/ner --warm-iterations 5 --out runs/benchmark.json
 ```
 
 Omit `--ner` to benchmark the rules-only workloads without PyTorch. The
@@ -95,7 +95,7 @@ headers. The pre-repair [v1 suite](../fixtures/drift/v1/protocol.md) and
   numbers. Renamed JSON keys, unknown units, preliminary statuses and renamed
   workbook headers (`TD10–TD13`) were rejected before projection.
 * **Batch monitor trigger.** Comparing the drifted batch against the baseline in
-  [drift.py](../src/clinical_evidence/drift.py) set `drift_detected: true` and
+  [drift.py](../src/clinical_evidence/evaluation/drift.py) set `drift_detected: true` and
   fired all three operational alerts (`review_rate_spike`, `extraction_yield_drop`,
   `schema_rejection_spike`) with `silent_corruption_count: 0` on both `rules`
   and `hybrid`.
@@ -111,12 +111,12 @@ yield and schema rejection rate can prompt investigation on their own.
 ```sh
 (cd fixtures/drift/v2 && shasum -a 256 -c SHA256SUMS)
 HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
-  .venv/bin/python -m clinical_evidence.drift --ner .local/ner --out runs/drift.json
+  .venv/bin/python -m clinical_evidence.evaluation.drift --ner .local/ner --out runs/drift.json
 ```
 
 ## Peak arrivals, utilization, hardware and review costs
 
-The [capacity model](../src/clinical_evidence/capacity.py) reads measured warm
+The [capacity model](../src/clinical_evidence/evaluation/capacity.py) reads measured warm
 timings and peak memory directly from `examples/benchmark-v1.json` and pairs
 them with illustrative hardware and labor assumptions. The model rejects a
 node if the larger of measured worker memory and reserved memory exceeds its
@@ -182,5 +182,5 @@ assistance and an independent check for missed findings.
 ### Reproduce the capacity model
 
 ```sh
-.venv/bin/python -m clinical_evidence.capacity --benchmark examples/benchmark-v1.json --out runs/capacity.json
+.venv/bin/python -m clinical_evidence.evaluation.capacity --benchmark examples/benchmark-v1.json --out runs/capacity.json
 ```

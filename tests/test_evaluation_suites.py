@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from clinical_evidence import evaluation_suites as suites
+from clinical_evidence.evaluation import evaluation_suites as suites
 
 
 def test_pair_denominators_and_errors():
@@ -90,7 +90,7 @@ def test_model_failure_leaves_explicit_missing_outputs(tmp_path):
 
 
 def test_cli_rules_only(tmp_path, capsys):
-    from clinical_evidence.evaluation_demo import main
+    from clinical_evidence.demos.evaluation_demo import main
 
     path = tmp_path / "clinical"
     main(["synthetic", "--clinical-only", "--out", str(path)])

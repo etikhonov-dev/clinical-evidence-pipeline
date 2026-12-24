@@ -23,7 +23,7 @@ temporary directories and then publishes R1 and R2 locally.
 
 ```sh
 (cd fixtures/publication/v1 && shasum -a 256 -c SHA256SUMS)
-uv run --no-sync python -m clinical_evidence.publication_demo --out runs/publication
+uv run --no-sync python -m clinical_evidence.demos.publication_demo --out runs/publication
 ```
 
 Omit `--out` for the regression suite alone. With the
@@ -40,7 +40,7 @@ invented. Local checks separately require the reviewed UCUM code.
 The [inputs](../fixtures/publication/v1/inputs.json),
 [expected outcomes](../fixtures/publication/v1/answers.json) and
 [protocol](../fixtures/publication/v1/protocol.md) were frozen before the
-writers. The [harness](../src/clinical_evidence/publication_demo.py) hashes
+writers. The [harness](../src/clinical_evidence/demos/publication_demo.py) hashes
 the inputs and answer bytes, collects all predictions and only then parses
 answers. These are visible regression cases. They cannot estimate clinical
 accuracy.
@@ -56,7 +56,7 @@ uv run --no-sync python - <<'PY'
 import json
 from pathlib import Path
 import duckdb
-from clinical_evidence.publication import current
+from clinical_evidence.publication.publication.publication import current
 
 release = current(Path("runs/publication"))
 bundle = json.loads((release / "bundle.json").read_bytes())
@@ -93,7 +93,7 @@ an event key without an accepted event. Never count them as current facts.
 
 ## 3. Understand the split
 
-The [planner](../src/clinical_evidence/release.py) accepts only exact
+The [planner](../src/clinical_evidence/publication/release.py) accepts only exact
 synthetic deliveries from the pinned reconciliation inventory. It rebuilds
 [history](reconciliation.md), clips coverage at the inclusive source cutoff,
 then shifts clinical, issue, availability, coverage and first qualification
@@ -137,9 +137,9 @@ uv run --no-sync python scripts/check_mappings.py .local/vocabulary --publicatio
 
 ## 4. Decide whether to publish
 
-The [writers](../src/clinical_evidence/projection.py) build a fresh DuckDB
+The [writers](../src/clinical_evidence/publication/projection.py) build a fresh DuckDB
 file in a transaction and serialize a bundle and shifted lineage.
-[Read-back](../src/clinical_evidence/release_validation.py) checks clinical
+[Read-back](../src/clinical_evidence/publication/release_validation.py) checks clinical
 fields against the plan, including omitted fields, decimal values, units,
 dates, report ownership, references and audit links. A separate check
 reconstructs the permitted XHTML from validated facts for each resource.
@@ -149,7 +149,7 @@ entries and resources. Canonical bytes also catch appended content and
 duplicate keys. This is a closed synthetic privacy boundary. It assumes
 trusted code and local storage. It cannot certify arbitrary databases or PHI.
 
-The [independent audit](../src/clinical_evidence/release_audit.py) replays
+The [independent audit](../src/clinical_evidence/publication/release_audit.py) replays
 the submitted deliveries to check the plan, including source revisions and
 locators. It checks birth year and shifted coverage against the pinned lab
 fixture, which also supplies registration data for batches without a CEA.
@@ -172,7 +172,7 @@ directories must belong to the process owner with mode 0700. The publisher
 sets mode 0600 on receipts and release files and rejects unsafe existing receipts.
 Use a dedicated local directory with trusted parents and cooperating processes.
 
-The [publisher](../src/clinical_evidence/publication.py) uses one advisory
+The [publisher](../src/clinical_evidence/publication/publication.py) uses one advisory
 writer lock and same-filesystem staging. It seals validated bytes with hashes,
 syncs files, finalizes a new directory, then atomically replaces CURRENT.
 The manifest pins code, mappings, extractor and policy versions. Source

@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from clinical_evidence.annotation import (
+from clinical_evidence.evaluation.annotation import (
     Case,
     Study,
     check_sources,
@@ -112,7 +112,7 @@ def test_blinded_source_check_is_exact(tmp_path):
 
 
 def test_reverse_drag_clip_and_normalize():
-    from clinical_evidence.annotation import normalized_box
+    from clinical_evidence.evaluation.annotation import normalized_box
 
     assert normalized_box((720, 1200), (-3, 380), (800, 1000)) == [0, 380, 900, 1000]
 
@@ -120,7 +120,7 @@ def test_reverse_drag_clip_and_normalize():
 def test_all_four_sources_bound_in_order():
     from pathlib import Path
 
-    from clinical_evidence.annotation import sources
+    from clinical_evidence.evaluation.annotation import sources
 
     inputs = sources(Path.cwd())
     assert [(k, path.name[:4]) for k, (path, _) in inputs.items()] == [
@@ -161,7 +161,7 @@ def test_stale_temporary_file_cannot_lock_out_review(tmp_path):
 
 
 def test_failed_freeze_cleans_up_and_can_retry(tmp_path, monkeypatch):
-    from clinical_evidence import annotation
+    from clinical_evidence.evaluation import annotation
 
     with monkeypatch.context() as m:
         original = annotation.encode

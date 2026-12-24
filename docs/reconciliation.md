@@ -27,7 +27,7 @@ Omit `--out` for JSON only. Choose a fresh directory for each database.
 ```sh
 (cd fixtures/reconciliation/v1 && shasum -a 256 -c SHA256SUMS)
 uv run --no-sync python -m pytest -q tests/test_reconciliation.py
-uv run --no-sync python -m clinical_evidence.reconciliation_demo --out runs/reconciliation
+uv run --no-sync python -m clinical_evidence.demos.reconciliation_demo --out runs/reconciliation
 ```
 
 Open the file read-only. This query follows the current interpretation of
@@ -66,10 +66,10 @@ would miss the effect of this correction.
 1. **Freeze the question.** Inspect the [delivery recipes](../fixtures/reconciliation/v1/inputs.json),
    [handwritten answers](../fixtures/reconciliation/v1/answers.json) and
    [comparison rules](../fixtures/reconciliation/v1/protocol.md).
-   The [runner](../src/clinical_evidence/reconciliation_demo.py) verifies the
+   The [runner](../src/clinical_evidence/demos/reconciliation_demo.py) verifies the
    manifest and Day 1 lab bytes, predicts every case, then parses the answers.
    No case IDs reach the engine. These developer-visible cases test regressions.
-2. **Resolve source identity.** [select](../src/clinical_evidence/reconcile.py)
+2. **Resolve source identity.** [select](../src/clinical_evidence/reconciliation/reconcile.py)
    accepts one trusted patient per batch. Only a unique issuer and local alias
    mapping to that patient can participate. An identity conflict or two payloads
    or metadata records for the same issuer, report and revision quarantine the
@@ -77,13 +77,13 @@ would miss the effect of this correction.
    receipt changes only replay counts. The trusted first availability determines
    visibility, even when only a retained repeat remains. The history function
    rebuilds at each relevant day to recover first qualification and lost roots.
-3. **Separate claims from events.** An [evidence record](../src/clinical_evidence/journey.py)
+3. **Separate claims from events.** An [evidence record](../src/clinical_evidence/reconciliation/journey.py)
    retains the claim, extractor, revision and locator. The event key is local to
    the patient and excludes the value, interpretation and revision. Pathology
    uses issuer, accession and part for one diagnostic interpretation per part.
    An administration uses its own MAR occurrence. The synthetic MAR adapter
    accepts only documented administrations. An order or plan never enters it.
-4. **Reconcile measurements.** The [measurement adapters](../src/clinical_evidence/journey_measurements.py)
+4. **Reconcile measurements.** The [measurement adapters](../src/clinical_evidence/reconciliation/journey_measurements.py)
    match issuer, accession, specimen, result and analyte, then check clinical
    date, issue, revision, unit and the actual transcript via Day 2's CEA checker.
    R03 has two supporting links. R04 retains both equal-valued specimens. R05
@@ -91,7 +91,7 @@ would miss the effect of this correction.
    measurement. The test uses injected OCR text. R17 uses synthetic derived
    segment volumes, cross-checked against the actual CT/SEG renderer and
    measurement code when the imaging extras are installed.
-5. **Replace only the named part.** The [narrative adapter](../src/clinical_evidence/journey_text.py)
+5. **Replace only the named part.** The [narrative adapter](../src/clinical_evidence/reconciliation/journey_text.py)
    runs the existing rules, assertions and relation linker. It stages the entire
    chain before accepting any interpretation. A patch must name its predecessor,
    match the collection date, name existing parts and supply exactly those
@@ -102,8 +102,8 @@ would miss the effect of this correction.
    A citation through another copy goes to missing_parent review regardless
    of which source sorts first.
 6. **Recompute and inspect.** Registry membership follows current independent
-   support. The [snapshot validator](../src/clinical_evidence/journey.py)
-   checks links and recomputes roots. The [DuckDB writer](../src/clinical_evidence/journey_store.py)
+   support. The [snapshot validator](../src/clinical_evidence/reconciliation/journey.py)
+   checks links and recomputes roots. The [DuckDB writer](../src/clinical_evidence/reconciliation/journey_store.py)
    stages all four snapshots in one transaction. Join on snapshot as well as ID.
    Withheld candidates have lineage but no clinical event row. Source hashes
    and unshifted dates are restricted. This internal database is separate from

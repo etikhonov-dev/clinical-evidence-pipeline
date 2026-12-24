@@ -1,6 +1,6 @@
 import pytest
 
-from clinical_evidence.ner import TokenPrediction, decode
+from clinical_evidence.extraction.ner import TokenPrediction, decode
 
 
 def t(a, b, label="O", score=1.0):

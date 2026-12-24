@@ -6,7 +6,7 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
-from clinical_evidence.clinical import (
+from clinical_evidence.extraction.clinical import (
     Anatomy,
     Assertion,
     ClinicalFact,

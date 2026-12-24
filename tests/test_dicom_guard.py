@@ -7,10 +7,10 @@ import pytest
 pytest.importorskip("pydicom")
 pytest.importorskip("numpy")
 
-from clinical_evidence.imaging import ImagingReview, measure
-from clinical_evidence.imaging_fixture import encode, render, reopen
-from clinical_evidence.imaging_privacy import sanitize, verify
-from clinical_evidence.privacy import Blocked
+from clinical_evidence.demos.imaging_fixture import encode, render, reopen
+from clinical_evidence.modalities.imaging import ImagingReview, measure
+from clinical_evidence.privacy.imaging_privacy import sanitize, verify
+from clinical_evidence.privacy.privacy import Blocked
 
 ROOT = Path(__file__).resolve().parents[1] / "fixtures/imaging/v1"
 
@@ -74,7 +74,7 @@ def test_local_decoder_warning_is_private_and_filter_restored(
 
     from pydicom.misc import warn_and_log
 
-    from clinical_evidence import imaging_demo
+    from clinical_evidence.demos import imaging_demo
 
     def corrupt(*args):
         warn_and_log("DATA-MARKER")
@@ -92,7 +92,7 @@ def test_child_diagnostics_stay_private_and_logging_recovers(configured, caplog)
     import io
     import logging
 
-    from clinical_evidence.imaging import restricted_parser
+    from clinical_evidence.modalities.imaging import restricted_parser
 
     child = logging.getLogger("pydicom.pixels.decoders.base")
     stream = io.StringIO()
@@ -111,7 +111,7 @@ def test_child_diagnostics_stay_private_and_logging_recovers(configured, caplog)
 
 
 def test_late_segment_parse_failure_is_redacted(raw, monkeypatch):
-    from clinical_evidence import imaging
+    from clinical_evidence.modalities import imaging
 
     def malformed(_):
         raise ValueError("PRIVATE-MARKER")
@@ -125,7 +125,7 @@ def test_archive_checks_actual_bytes_before_materializing(tmp_path, monkeypatch)
     from io import BytesIO
     from zipfile import ZipFile
 
-    from clinical_evidence import imaging_demo
+    from clinical_evidence.demos import imaging_demo
 
     archive = tmp_path / "test.zip"
     with ZipFile(archive, "w") as out:

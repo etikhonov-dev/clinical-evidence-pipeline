@@ -29,7 +29,7 @@ def test_freeze():
 
 
 def test_all_challenges():
-    from clinical_evidence.reconciliation_demo import evaluate
+    from clinical_evidence.demos.reconciliation_demo import evaluate
 
     assert evaluate() == 18
 
@@ -37,14 +37,14 @@ def test_all_challenges():
 def batch(names="path amend replay", cutoff="2025-01-19"):
     from datetime import date
 
-    from clinical_evidence.reconciliation_demo import load_inputs
+    from clinical_evidence.demos.reconciliation_demo import load_inputs
 
     data = load_inputs()
     return data.select(names.split()), date.fromisoformat(cutoff), data.crosswalk
 
 
 def test_transport_before_extraction():
-    from clinical_evidence.reconcile import select
+    from clinical_evidence.reconciliation.reconcile import select
 
     sources, replays, reviews = select(*batch())
     assert [s.revision for s in sources] == [1, 2]
@@ -58,14 +58,14 @@ def test_transport_before_extraction():
     [("unknown", "identity_conflict"), ("path collision", "revision_collision")],
 )
 def test_quarantine(names, reason):
-    from clinical_evidence.reconcile import select
+    from clinical_evidence.reconciliation.reconcile import select
 
     sources, _, reviews = select(*batch(names))
     assert not sources and [r.reason for r in reviews] == [reason]
 
 
 def test_payload_and_clock():
-    from clinical_evidence.reconcile import select
+    from clinical_evidence.reconciliation.reconcile import select
 
     rows, cutoff, walk = batch("path")
     row = rows[0]
@@ -76,7 +76,7 @@ def test_payload_and_clock():
 
 
 def run(names, cutoff="2025-01-19"):
-    from clinical_evidence.reconcile import reconcile
+    from clinical_evidence.reconciliation.reconcile import reconcile
 
     return reconcile(*batch(names, cutoff))
 
@@ -125,7 +125,7 @@ def test_independent_root_and_coded_evidence():
     ],
 )
 def test_registry_requires_current_specific_support(text):
-    from clinical_evidence.reconcile import reconcile
+    from clinical_evidence.reconciliation.reconcile import reconcile
 
     (row,), cutoff, walk = batch("path")
     assert not reconcile(
@@ -144,7 +144,7 @@ def test_registry_requires_current_specific_support(text):
     ],
 )
 def test_unsafe_patch_withholds_old_positive(changes, reason):
-    from clinical_evidence.reconcile import reconcile
+    from clinical_evidence.reconciliation.reconcile import reconcile
 
     (first, patch), cutoff, walk = batch("path amend")
     result = reconcile([first, patch.model_copy(update=changes)], cutoff, walk)
@@ -153,7 +153,7 @@ def test_unsafe_patch_withholds_old_positive(changes, reason):
 
 
 def test_fork_and_preliminary():
-    from clinical_evidence.reconcile import reconcile
+    from clinical_evidence.reconciliation.reconcile import reconcile
 
     (first, patch), cutoff, walk = batch("path amend")
     branch = patch.model_copy(update={"revision": 3})
@@ -165,7 +165,7 @@ def test_fork_and_preliminary():
 
 
 def test_other_patient_cannot_amend_or_copy():
-    from clinical_evidence.reconcile import reconcile
+    from clinical_evidence.reconciliation.reconcile import reconcile
 
     (first, patch, copy), cutoff, walk = batch("path amend copy")
     snap = reconcile(
@@ -193,7 +193,7 @@ def test_conflicting_value_keeps_both_claims_without_acceptance():
 
 
 def test_conservative_pairing():
-    from clinical_evidence.reconcile import reconcile
+    from clinical_evidence.reconciliation.reconcile import reconcile
 
     (lab, scan), cutoff, walk = batch("lab scan")
     for changes in (
@@ -220,8 +220,8 @@ def test_seg_is_derived_and_cannot_confirm_malignancy():
 def test_actual_imaging_baseline_agrees():
     pytest.importorskip("pydicom")
     pytest.importorskip("numpy")
-    from clinical_evidence.imaging import measure
-    from clinical_evidence.imaging_fixture import render, reopen
+    from clinical_evidence.demos.imaging_fixture import render, reopen
+    from clinical_evidence.modalities.imaging import measure
 
     recipe = json.loads((ROOT.parents[1] / "imaging/v1/inputs.json").read_bytes())
     measured = measure(*reopen(render(recipe, "baseline")), source="SEG-1", revision=1)
@@ -238,7 +238,7 @@ def test_plan_has_no_administration():
 def test_day_one_contract_and_historical_knowledge():
     from datetime import date
 
-    from clinical_evidence.reconciliation_demo import journey
+    from clinical_evidence.demos.reconciliation_demo import journey
 
     expected = json.loads((ROOT.parents[1] / "expected.json").read_bytes())
     history = journey()
@@ -267,7 +267,7 @@ def test_day_one_contract_and_historical_knowledge():
 def test_first_eligibility_uses_availability_and_cutoff():
     from datetime import date
 
-    from clinical_evidence.reconcile import history
+    from clinical_evidence.reconciliation.reconcile import history
 
     (row,), cutoff, walk = batch("path")
     late = date(2025, 1, 17)
@@ -280,7 +280,7 @@ def test_first_eligibility_uses_availability_and_cutoff():
     "damage", ["lost_link", "invented_root", "bad_revision", "wrong_target"]
 )
 def test_snapshot_rejects_broken_lineage(damage):
-    from clinical_evidence.journey import Snapshot
+    from clinical_evidence.reconciliation.journey import Snapshot
 
     s = run("path amend copy")
     fields = {
@@ -301,8 +301,8 @@ def test_snapshot_rejects_broken_lineage(damage):
 def test_read_back_snapshots(tmp_path):
     import duckdb
 
-    from clinical_evidence.journey_store import write
-    from clinical_evidence.reconciliation_demo import journey
+    from clinical_evidence.demos.reconciliation_demo import journey
+    from clinical_evidence.reconciliation.journey_store import write
 
     out = tmp_path / "internal"
     write(journey(), out)
@@ -343,8 +343,8 @@ def test_read_back_snapshots(tmp_path):
 def test_reject_modified_fixture(tmp_path, file):
     import shutil
 
-    from clinical_evidence.privacy import Blocked
-    from clinical_evidence.reconciliation_demo import evaluate
+    from clinical_evidence.demos.reconciliation_demo import evaluate
+    from clinical_evidence.privacy.privacy import Blocked
 
     clone = tmp_path / "reconciliation/v1"
     shutil.copytree(ROOT, clone)
@@ -358,7 +358,7 @@ def test_reject_modified_fixture(tmp_path, file):
 def test_replay_does_not_move_first_availability():
     from datetime import date
 
-    from clinical_evidence.reconcile import history
+    from clinical_evidence.reconciliation.reconcile import history
 
     # A retained delivery can have a later transport timestamp than its known first availability.
     snap = history(*batch("replay"))
@@ -366,7 +366,7 @@ def test_replay_does_not_move_first_availability():
 
 
 def test_replacement_must_point_to_newer_interpretation_not_copy():
-    from clinical_evidence.journey import Snapshot
+    from clinical_evidence.reconciliation.journey import Snapshot
 
     s = run("path copy amend")
     copy = next(l.evidence for l in s.links if l.role == "dependent_copy")
@@ -379,7 +379,7 @@ def test_replacement_must_point_to_newer_interpretation_not_copy():
 
 
 def test_second_amendment_operates_on_then_current_parts():
-    from clinical_evidence.reconcile import reconcile
+    from clinical_evidence.reconciliation.reconcile import reconcile
 
     (first, patch), cutoff, walk = batch("path amend")
     third = patch.model_copy(
@@ -397,7 +397,7 @@ def test_second_amendment_operates_on_then_current_parts():
 
 @pytest.mark.parametrize("kind", ["path", "scan"])
 def test_malformed_transcript_is_reviewed(kind):
-    from clinical_evidence.reconcile import reconcile
+    from clinical_evidence.reconciliation.reconcile import reconcile
 
     rows, cutoff, walk = batch("lab scan" if kind == "scan" else "path")
     bad = rows[-1].model_copy(update={"payload": b"\xff"})
@@ -406,7 +406,7 @@ def test_malformed_transcript_is_reviewed(kind):
 
 
 def test_independent_issuer_and_incompatible_patient():
-    from clinical_evidence.reconcile import reconcile
+    from clinical_evidence.reconciliation.reconcile import reconcile
 
     (row,), cutoff, walk = batch("path")
     other = row.model_copy(update={"issuer": "OTHER"})
@@ -418,13 +418,13 @@ def test_independent_issuer_and_incompatible_patient():
 
 
 def test_multiple_snapshots_with_unchanged_inputs_are_equal():
-    from clinical_evidence.reconciliation_demo import journey
+    from clinical_evidence.demos.reconciliation_demo import journey
 
     assert journey() == journey()
 
 
 def test_conflicting_retained_replays_cannot_tie_break_on_input_order():
-    from clinical_evidence.reconcile import reconcile
+    from clinical_evidence.reconciliation.reconcile import reconcile
 
     (row,), cutoff, walk = batch("replay", "2025-01-17")
     ambiguous = row.model_copy(update={"subject": "ambiguous"})
@@ -440,7 +440,7 @@ def test_other_sources_survive_bad_pathology_metadata():
 
 
 def test_lab_identity_uses_same_accession_contract_as_ocr():
-    from clinical_evidence.reconcile import Delivery
+    from clinical_evidence.reconciliation.reconcile import Delivery
 
     (row,), _, _ = batch("lab")
     with pytest.raises(ValueError):

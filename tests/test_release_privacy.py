@@ -5,8 +5,8 @@ from stat import S_IMODE
 import duckdb
 import pytest
 
-from clinical_evidence import projection, publication
-from clinical_evidence.reconciliation_demo import load_inputs
+from clinical_evidence.demos.reconciliation_demo import load_inputs
+from clinical_evidence.publication import projection, publication
 
 
 def build(root, version="R1"):

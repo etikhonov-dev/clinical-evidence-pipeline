@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from clinical_evidence import evaluation_adapter as a
-from clinical_evidence.evaluation import ROOT, synthetic
+from clinical_evidence.evaluation import evaluation_adapter as a
+from clinical_evidence.evaluation.evaluation import ROOT, synthetic
 
 
 def test_all_synthetic_cases_without_ids():

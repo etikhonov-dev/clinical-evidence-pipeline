@@ -5,8 +5,8 @@ import pytest
 
 np = pytest.importorskip("numpy")
 pytest.importorskip("pydicom")
-from clinical_evidence.imaging_fixture import encode, render, reopen
-from clinical_evidence.privacy import Blocked
+from clinical_evidence.demos.imaging_fixture import encode, render, reopen
+from clinical_evidence.privacy.privacy import Blocked
 
 ROOT = Path(__file__).resolve().parents[1] / "fixtures/imaging/v1"
 RECIPE = json.loads((ROOT / "inputs.json").read_bytes())
@@ -30,7 +30,7 @@ def test_injection_is_present_in_original_bytes():
     "change", ["private_nested_overlay_icon", "no_ocr_hits", "remap_and_shift"]
 )
 def test_verify_reopened_output_even_without_ocr(change):
-    from clinical_evidence.imaging_privacy import sanitize
+    from clinical_evidence.privacy.imaging_privacy import sanitize
 
     raw = render(RECIPE, change)
     clean = sanitize(raw)
@@ -61,7 +61,7 @@ def test_verify_reopened_output_even_without_ocr(change):
 
 
 def test_unapproved_or_unsafe_pixel_region_blocks_everything():
-    from clinical_evidence.imaging_privacy import sanitize
+    from clinical_evidence.privacy.imaging_privacy import sanitize
 
     raw = render(RECIPE, "baseline")
     with pytest.raises(Blocked, match="clinical_overlap"):
@@ -89,7 +89,7 @@ def test_unapproved_or_unsafe_pixel_region_blocks_everything():
     ],
 )
 def test_independent_gate_rejects_bad_writer(defect):
-    from clinical_evidence.imaging_privacy import sanitize, verify
+    from clinical_evidence.privacy.imaging_privacy import sanitize, verify
 
     raw = render(RECIPE, "baseline")
     clean = list(sanitize(raw))
@@ -125,7 +125,7 @@ def test_independent_gate_rejects_bad_writer(defect):
 
 
 def test_uid_with_original_still_visible_is_blocked():
-    from clinical_evidence.imaging_privacy import sanitize, verify
+    from clinical_evidence.privacy.imaging_privacy import sanitize, verify
 
     raw = render(RECIPE, "baseline")
     ct, seg = reopen(sanitize(raw))

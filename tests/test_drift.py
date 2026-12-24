@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from clinical_evidence import drift
+from clinical_evidence.evaluation import drift
 
 V1_FOLDER = Path(__file__).resolve().parents[1] / "fixtures/drift/v1"
 FOLDER = Path(__file__).resolve().parents[1] / "fixtures/drift/v2"
@@ -93,7 +93,7 @@ def test_optional_hybrid_template_drift():
     ner = os.environ.get("TEST_NER_DIR")
     if not ner:
         pytest.skip("set TEST_NER_DIR to exercise hybrid template drift")
-    from clinical_evidence.inference import LocalClinicalNER
+    from clinical_evidence.extraction.inference import LocalClinicalNER
 
     model = LocalClinicalNER.load(Path(ner), threads=2, batch_size=4)
     report = drift.run_suite(FOLDER, model=model)

@@ -11,7 +11,7 @@ from typing import get_args
 
 from pydantic import ValidationError
 
-from clinical_evidence.annotation import (
+from clinical_evidence.evaluation.annotation import (
     PAGES,
     PARTS,
     Case,

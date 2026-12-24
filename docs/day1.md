@@ -55,7 +55,7 @@ uv run --no-sync python scripts/trace.py runs/review
 uv run --no-sync python scripts/check_schema.py .local/pinned.sql
 uv run --no-sync python scripts/check_mappings.py .local/vocabulary
 HF_HUB_OFFLINE=1 HF_HOME="$PWD/.local/hf-cache" /usr/bin/time -l \
-  .venv/bin/python -m clinical_evidence.probes .local \
+  .venv/bin/python -m clinical_evidence.evaluation.probes .local \
   > runs/review/probes.jsonl 2> runs/review/resource.log
 /opt/homebrew/opt/openjdk@21/bin/java -Xmx1g -Duser.home="$PWD/.local/home" -jar .local/validator_cli.jar \
   "$PWD/runs/review/bundle.json" -version 4.0.1 -tx n/a -no-http-access \

@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from clinical_evidence.inference import LocalClinicalNER, verify_labels
-from clinical_evidence.normalization import POLICY
+from clinical_evidence.extraction.inference import LocalClinicalNER, verify_labels
+from clinical_evidence.extraction.normalization import POLICY
 
 
 def tokenize(text, **kwargs):

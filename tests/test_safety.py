@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from clinical_evidence import privacy
-from clinical_evidence.evaluation_adapter import FIELDS, predict
+from clinical_evidence.evaluation.evaluation_adapter import FIELDS, predict
+from clinical_evidence.privacy import privacy
 
 FOLDER = Path(__file__).resolve().parents[1] / "fixtures/safety/v1"
 CASES = json.loads((FOLDER / "cases.json").read_bytes())
@@ -36,7 +36,7 @@ def test_pathology_safety(case):
 
 
 def test_paired_model_safety():
-    from clinical_evidence.inference import LocalClinicalNER
+    from clinical_evidence.extraction.inference import LocalClinicalNER
 
     if not (folder := os.environ.get("TEST_NER_DIR")):
         pytest.skip("set TEST_NER_DIR for the pinned local model")

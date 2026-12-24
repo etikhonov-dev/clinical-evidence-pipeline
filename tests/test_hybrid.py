@@ -3,10 +3,10 @@ from pathlib import Path
 
 import pytest
 
-from clinical_evidence.clinical import Source
-from clinical_evidence.hybrid import recognize_batch, recognize_hybrid
-from clinical_evidence.inference import LocalClinicalNER
-from clinical_evidence.rules import recognize
+from clinical_evidence.extraction.clinical import Source
+from clinical_evidence.extraction.hybrid import recognize_batch, recognize_hybrid
+from clinical_evidence.extraction.inference import LocalClinicalNER
+from clinical_evidence.extraction.rules import recognize
 
 TEXT = "The patient has a suspected 18 mm liver metastasis, previously measuring 12 mm. Oxaliplatin is planned for next week."
 

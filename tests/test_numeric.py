@@ -6,7 +6,7 @@ import pytest
 
 
 def compare(line="Accession LAB-234 Serum CEA 9.8 ng/mL", trusted=True, **changes):
-    from clinical_evidence.numeric import StructuredCEA, compare_cea
+    from clinical_evidence.modalities.numeric import StructuredCEA, compare_cea
 
     fields = {
         "accession": "LAB-234",
@@ -89,9 +89,14 @@ def test_wrong_accession_never_in_repr():
 def scan(monkeypatch, readings, *, warn=False, pin=None):
     from hashlib import sha256
 
-    from clinical_evidence import numeric
-    from clinical_evidence.alignment import OCRPage, OCRWord, PixelBox, reconstruct
-    from clinical_evidence.clinical import OCRBox
+    from clinical_evidence.extraction.clinical import OCRBox
+    from clinical_evidence.modalities import numeric
+    from clinical_evidence.modalities.alignment import (
+        OCRPage,
+        OCRWord,
+        PixelBox,
+        reconstruct,
+    )
 
     pdf = b"%PDF-invented"
     region = OCRBox(page=2, left=0, top=0, right=1000, bottom=1000)
@@ -183,8 +188,8 @@ def test_wrong_revision_pin_stops_before_ocr(monkeypatch):
 
 @pytest.mark.parametrize("bad_box", [(100, 1, 160, 20), (500, 100, 540, 130)])
 def test_wrong_physical_row_or_order_blocks_correct_text(monkeypatch, bad_box):
-    from clinical_evidence.alignment import PixelBox, reconstruct
-    from clinical_evidence.numeric import compare_cea
+    from clinical_evidence.modalities.alignment import PixelBox, reconstruct
+    from clinical_evidence.modalities.numeric import compare_cea
 
     result, _ = scan(monkeypatch, [("9.8", 99)])
     reading = result.readings[0]

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from clinical_evidence.evaluation_adapter import FIELDS, predict
+from clinical_evidence.evaluation.evaluation_adapter import FIELDS, predict
 
 FOLDER = Path(__file__).resolve().parents[1] / "fixtures/development/v1"
 CASES = json.loads((FOLDER / "cases.json").read_bytes())
@@ -174,7 +174,7 @@ def test_unsupported_reverse_counts_never_make_a_primary(count):
 
 
 def test_paired_local_model():
-    from clinical_evidence.inference import LocalClinicalNER
+    from clinical_evidence.extraction.inference import LocalClinicalNER
 
     if not (folder := os.environ.get("TEST_NER_DIR")):
         pytest.skip("set TEST_NER_DIR for the pinned local model")
@@ -335,9 +335,9 @@ def test_local_status_never_replaces_primary(phrase, target, status):
 
 
 def test_readiness_through_rendering_and_ocr():
-    from clinical_evidence.evaluation_pathology import extract
-    from clinical_evidence.inference import LocalClinicalNER
-    from clinical_evidence.ocr_demo import FULL, _pdf
+    from clinical_evidence.demos.ocr_demo import FULL, _pdf
+    from clinical_evidence.evaluation.evaluation_pathology import extract
+    from clinical_evidence.extraction.inference import LocalClinicalNER
 
     if not os.environ.get("TEST_OCR") or not (folder := os.environ.get("TEST_NER_DIR")):
         pytest.skip("set TEST_OCR and TEST_NER_DIR for paired PDF extraction")

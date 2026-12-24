@@ -2,7 +2,7 @@
 
 > The patient has a suspected 18 mm liver metastasis, previously measuring 12 mm. Oxaliplatin is planned for next week.
 
-The [worked example](../tests/test_clinical.py) is hand-built. It defines what both extractors should be able to express. It provides no evidence of model accuracy. Run these commands from the checkout root to inspect its JSON and exercise the [validators](../src/clinical_evidence/clinical.py).
+The [worked example](../tests/test_clinical.py) is hand-built. It defines what both extractors should be able to express. It provides no evidence of model accuracy. Run these commands from the checkout root to inspect its JSON and exercise the [validators](../src/clinical_evidence/extraction/clinical.py).
 
 ```sh
 .venv/bin/python -c 'import runpy; print(runpy.run_path("tests/test_clinical.py")["example"]().model_dump_json(indent=2))'

@@ -5,13 +5,13 @@ from pathlib import Path
 
 import pytest
 
-from clinical_evidence.alignment import PixelBox, reconstruct
-from clinical_evidence.clinical import Span
-from clinical_evidence.ocr import _run, read_page
-from clinical_evidence.ocr_demo import FULL
-from clinical_evidence.privacy import Blocked
-from clinical_evidence.privacy_fixture import reference, scan
-from clinical_evidence.privacy_pdf import (
+from clinical_evidence.demos.ocr_demo import FULL
+from clinical_evidence.demos.privacy_fixture import reference, scan
+from clinical_evidence.extraction.clinical import Span
+from clinical_evidence.modalities.alignment import PixelBox, reconstruct
+from clinical_evidence.modalities.ocr import _run, read_page
+from clinical_evidence.privacy.privacy import Blocked
+from clinical_evidence.privacy.privacy_pdf import (
     image_pdf,
     mask,
     padded,
@@ -130,7 +130,7 @@ def test_fail_closed_on_drift_hidden_objects_and_tampering():
 
 @ocr
 def test_independent_pixel_check_catches_a_defective_writer(monkeypatch):
-    from clinical_evidence import privacy_pdf
+    from clinical_evidence.privacy import privacy_pdf
 
     clean = reference(ROWS[7]["scan"]["clinical"])
     dirty = image_pdf(b"\x00" + clean[1:])
@@ -153,7 +153,7 @@ def test_bad_page_count_or_geometry(old, new):
 
 @ocr
 def test_same_writer_cannot_leave_an_author_or_hidden_layer(monkeypatch):
-    from clinical_evidence import privacy_pdf
+    from clinical_evidence.privacy import privacy_pdf
 
     clean = reference(ROWS[7]["scan"]["clinical"])
     dirty = image_pdf(clean, hidden="hidden", author="author")
