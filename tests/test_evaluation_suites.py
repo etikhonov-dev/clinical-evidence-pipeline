@@ -102,19 +102,24 @@ def test_cli_rules_only(tmp_path, capsys):
 
 
 def test_failed_suite_cannot_pass(tmp_path, monkeypatch):
+    import sys
     from types import SimpleNamespace
 
-    import clinical_evidence
+    import clinical_evidence.demos
 
     def failure():
         raise ValueError("untrusted detail")
 
+    fake_imaging = SimpleNamespace(evaluate=lambda: {"passed": 14})
     monkeypatch.setattr(suites, "privacy", lambda _: failure())
     monkeypatch.setattr(
-        clinical_evidence,
+        clinical_evidence.demos,
         "imaging_demo",
-        SimpleNamespace(evaluate=lambda: {"passed": 14}),
+        fake_imaging,
         raising=False,
+    )
+    monkeypatch.setitem(
+        sys.modules, "clinical_evidence.demos.imaging_demo", fake_imaging
     )
     monkeypatch.setattr(suites, "publication", lambda: {"passed": 20})
     result = suites.run(tmp_path)
